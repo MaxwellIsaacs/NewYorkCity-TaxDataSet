@@ -1,0 +1,22 @@
+[
+  {
+    "stat": "The NYC property tax class system hasn't been meaningfully reformed since 1981.",
+    "source": "NYS Real Property Tax Law, S1981 c.1057",
+    "source_url": null
+  },
+  {
+    "stat": "Renters indirectly pay property tax through their rent \u2014 and their buildings are taxed at higher effective rates than luxury condos.",
+    "source": "whopaystaxes.nyc analysis of DOF assessment roll",
+    "source_url": "/lookup"
+  },
+  {
+    "stat": "NYC collects $37.5 billion in property taxes annually \u2014 more than any other US city.",
+    "source": "DOF Property Valuation and Assessment Data FY2026",
+    "source_url": null
+  },
+  {
+    "stat": "The median effective tax rate for Class 2 buildings (4.57%) is 5.7x higher than for Class 1 homes (0.80%).",
+    "source": "DOF FY2026 assessment roll analysis",
+    "source_url": null
+  }
+]
