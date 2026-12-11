@@ -20,10 +20,10 @@
     {
       "path": "datasets/crossover/abated_high_violation_buildings.csv",
       "domain": "crossover",
-      "bytes": 195650,
-      "sha256": "b2046aec086fef15fe5c85851a909b7c256ee6db11e3eb27b24573427aebc622",
+      "bytes": 195649,
+      "sha256": "54d3b740765368473325f533d5b0d3f7da04e30fd85accf284810c6b70f6129c",
       "license": "CC0-1.0",
-      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Harassment counts are actual findings only (corrected). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "bbl",
         "full_address",
@@ -51,10 +51,10 @@
     {
       "path": "datasets/crossover/harassment_abated_buildings.csv",
       "domain": "crossover",
-      "bytes": 46415,
-      "sha256": "a9aed48e4fd8c6444aa702675b829657714a684e94a5e24c96259cb2b60c9bf5",
+      "bytes": 1615,
+      "sha256": "d0da9c38e9de0003df544b2e1e838d9c2cfd1531adfc3b00480bf73ad0f0ff76",
       "license": "CC0-1.0",
-      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Harassment counts are actual findings only (corrected). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "bbl",
         "full_address",
@@ -77,15 +77,15 @@
         "harassment_findings",
         "nta2020"
       ],
-      "rows": 402
+      "rows": 12
     },
     {
       "path": "datasets/crossover/nta_housing_and_tax.csv",
       "domain": "crossover",
-      "bytes": 26502,
-      "sha256": "81ea609f0dd873028d0062df563979317c7d6a3805418ad33f6751055af4d481",
+      "bytes": 26353,
+      "sha256": "9d0b1ca942a7b361c02a1f5ea75183093100fc17b5370c6a3afc548f2968982c",
       "license": "CC0-1.0",
-      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Harassment counts are actual findings only (corrected). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "nta2020",
         "borough",
@@ -114,7 +114,7 @@
       "bytes": 467,
       "sha256": "a6d1b478d3a85be213a66a9b3ae524de47102714b86084c85203dd76ce56f3e7",
       "license": "CC0-1.0",
-      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Harassment counts are actual findings only (corrected). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "open_bc_bin",
         "building_count",
@@ -130,10 +130,10 @@
     {
       "path": "datasets/housing/borough_housing_summary.csv",
       "domain": "housing",
-      "bytes": 488,
-      "sha256": "51c260e493ec419653b4f3bf1cdc93a762f46bc5c22150f30552eefcbb50a85b",
+      "bytes": 472,
+      "sha256": "bc0b019d3cd4392dccc71d1b07efb1c6a110f8169804e0903995a66b058995dc",
       "license": "CC0-1.0",
-      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Harassment counts are actual findings only (corrected). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "borough",
         "borough_name",

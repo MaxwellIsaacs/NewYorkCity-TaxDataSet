@@ -29,4 +29,6 @@ make combined TAX_DB=module3.sqlite HOUSING_DB=/path/to/combined.sqlite COMBINED
 
 Housing snapshot: **Aug 2026**. The source `wml` table is a one-time export from the wpt-wml-maps join and is not refreshed by this repo (see the refresh notes in the top-level README for the optional export path). `wml.heat_complaints` and `wml.complaints_311` are zero on every source row (the 311 join matched nothing), so they are dropped and heat complaint columns are not produced.
 
+Harassment: the source `wml.harassment_findings` counted "No Harassment" outcomes too. `build_combined.py` replaces it with `harassment_findings.csv` (actual findings, exported by `export_rml.py` through `bx`, read-only). Use `--no-harassment-fix` to see the raw column.
+
 Join against the FY2026 parcel DB (1,145,314 parcels): 947,363 source wml rows; 890,916 matched; 56,447 have no parcel in the FY2026 roll (2 of those have a malformed blank-padded BBL); 254,398 parcels have no housing record.

@@ -22,6 +22,13 @@ NOT housing facts or are known-broken are dropped:
 Rows whose BBL is not a 10-digit borough-block-lot (the source has 2 blank-padded
 keys) cannot be joined and are counted as unmatched.
 
+Harassment correction: the source `wml.harassment_findings` counts every HPD litigation
+with a non-empty `findingofharassment`, including "No Harassment" outcomes (7,620 counted
+in the matched table, against 330 real findings on 320 BBLs). When
+etl/crossover/harassment_findings.csv exists (exported from the rml Postgres by
+export_rml.py, After Inquest / After Trial only) the column is replaced from it: the
+CSV count where present, otherwise 0. Pass --no-harassment-fix to keep the raw source column.
+
 Housing snapshot date: Aug 2026 (file mtime of the source combined.sqlite;
 override with --housing-date).
 """
@@ -29,6 +36,7 @@ override with --housing-date).
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import hashlib
 import re
@@ -68,6 +76,8 @@ def main() -> int:
     ap.add_argument("--tax-db", type=Path, default=REPO_ROOT / "module3.sqlite")
     ap.add_argument("--housing-db", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--harassment-csv", type=Path, default=REPO_ROOT / "etl" / "crossover" / "harassment_findings.csv")
+    ap.add_argument("--no-harassment-fix", action="store_true")
     ap.add_argument("--housing-date", default=None, help="Snapshot label, default: YYYY-MM of the housing file mtime")
     args = ap.parse_args()
 
@@ -102,6 +112,16 @@ def main() -> int:
         f"FROM hs.wml h JOIN main.properties p ON p.bbl = h.bbl"
     )
 
+    raw_harass = out.execute("SELECT COALESCE(SUM(harassment_findings),0) FROM main.wml").fetchone()[0]
+    harass_fix = "none (raw source column kept)"
+    if not args.no_harassment_fix and args.harassment_csv.exists():
+        with args.harassment_csv.open(newline="") as f:
+            fixes = [(int(r["harassment_findings"]), r["bbl"]) for r in csv.DictReader(f)]
+        out.execute("UPDATE main.wml SET harassment_findings = 0")
+        out.executemany("UPDATE main.wml SET harassment_findings = ? WHERE bbl = ?", fixes)
+        harass_fix = f"{args.harassment_csv.name} ({len(fixes)} BBLs, sha256 {sha256(args.harassment_csv)[:16]})"
+    new_harass = out.execute("SELECT COALESCE(SUM(harassment_findings),0) FROM main.wml").fetchone()[0]
+
     n_props = out.execute("SELECT COUNT(*) FROM main.properties").fetchone()[0]
     n_wml_src = out.execute("SELECT COUNT(*) FROM hs.wml").fetchone()[0]
     n_wml = out.execute("SELECT COUNT(*) FROM main.wml").fetchone()[0]
@@ -123,6 +143,9 @@ def main() -> int:
         "wml_rows_malformed_bbl": bad_keys,
         "properties_without_wml": props_no_wml,
         "wml_columns_dropped": ",".join(dropped),
+        "harassment_correction": harass_fix,
+        "harassment_findings_raw_sum": raw_harass,
+        "harassment_findings_final_sum": new_harass,
     }
     out.execute("CREATE TABLE combined_provenance (key TEXT PRIMARY KEY, value TEXT)")
     out.executemany("INSERT INTO combined_provenance VALUES (?, ?)", [(k, str(v)) for k, v in prov.items()])

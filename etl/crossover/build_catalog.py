@@ -21,7 +21,7 @@ SKIP_NAMES = {".gitkeep", ".gitignore"}
 HOUSING_NOTE = (
     "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, "
     "litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL "
-    "(etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats."
+    "(etl/crossover/build_combined.py). Harassment counts are actual findings only (corrected). Class 2 abatement counts omit SCRIE/DRIE. See README caveats."
 )
 NOTES = {
     **{

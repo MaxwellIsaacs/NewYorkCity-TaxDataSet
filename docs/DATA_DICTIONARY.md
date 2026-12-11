@@ -105,7 +105,7 @@ Parcels with `sale_price >= 100000`. Groups with fewer than 5 sales are dropped.
 
 Built from the combined database (`etl/crossover/build_combined.py`): FY2026 `properties` joined by BBL to the Aug 2026 `wml` housing table. Only parcels with a housing record are included (890,916 of 1,145,314). Housing fields:
 
-- `open_bc`: open HPD class B and C violations (count). `open_c`: open class C (immediately hazardous) violations. `all_viol`: all violations on record. `litigations`: HPD litigations. `harassment_findings`: HPD harassment findings. Counting window and exact HPD status filters are defined by the upstream wpt-wml-maps join, which is not in this repo.
+- `open_bc`: open HPD class B and C violations (count). `open_c`: open class C (immediately hazardous) violations. `all_viol`: all violations on record. `litigations`: HPD litigations. `harassment_findings`: HPD litigations whose finding of harassment is "After Inquest" or "After Trial" (actual findings of harassment). The Aug 2026 source column also counted "No Harassment" outcomes; it is replaced from `etl/crossover/harassment_findings.csv` (see README caveats). Counting window and exact HPD status filters are defined by the upstream wpt-wml-maps join, which is not in this repo.
 - Heat complaint and 311 counts are not published (zero on every source row).
 
 ### housing/borough_housing_summary.csv (5 rows)
@@ -117,8 +117,8 @@ Class 2 rental buildings (`taxclass = 2`, `property_type = rental`) with a housi
 ### crossover/nta_housing_and_tax.csv (249 rows)
 Per NTA, over parcels with a housing record: `matched_buildings`, `class2_buildings`, `total_units`, `class2_median_eff_rate`, `class2_weighted_eff_rate` (class 2 net tax over class 2 market value), `abated_buildings`, `total_abatement_usd`, `total_open_bc`, `open_bc_per_100_units`, `total_open_c`, `total_hpd_litigations`, `total_harassment_findings`, plus tract median income, median rent and renter share as in `nta_tax_burden.csv`.
 
-### crossover/abated_high_violation_buildings.csv (1,698 rows) and harassment_abated_buildings.csv (402 rows)
-Building-level. Selection: first file is rental, coop or condo property with abatement above $0 and at least 20 open B/C violations; second is any parcel with a harassment finding and an abatement. **Privacy gate:** 1-3 family parcels and non-corporate owners with 4 or fewer units are dropped. Columns: `bbl`, `full_address`, `borough`, `zip`, `taxclass`, `bldg_class`, `property_type`, `is_corporate_owner` (1 when the DOF owner string matches the corporate/institutional entity pattern in `build_subsets.py`; the string itself is never written), `units_resolved`, `year_built`, `market_value`, `net_tax`, `effective_rate`, `has_j51`, `total_abatement_amount`, `open_bc`, `open_c`, `litigations`, `harassment_findings`, `nta2020`. Sorted by abatement, largest first. Abatements omit SCRIE/DRIE.
+### crossover/abated_high_violation_buildings.csv (1,698 rows) and harassment_abated_buildings.csv (12 rows)
+Building-level. Selection: first file is rental, coop or condo property with abatement above $0 and at least 20 open B/C violations; second is any parcel with an actual harassment finding and an abatement. **Privacy gate:** 1-3 family parcels and non-corporate owners with 4 or fewer units are dropped. Columns: `bbl`, `full_address`, `borough`, `zip`, `taxclass`, `bldg_class`, `property_type`, `is_corporate_owner` (1 when the DOF owner string matches the corporate/institutional entity pattern in `build_subsets.py`; the string itself is never written), `units_resolved`, `year_built`, `market_value`, `net_tax`, `effective_rate`, `has_j51`, `total_abatement_amount`, `open_bc`, `open_c`, `litigations`, `harassment_findings`, `nta2020`. Sorted by abatement, largest first. Abatements omit SCRIE/DRIE.
 
 ---
 
@@ -134,6 +134,7 @@ Curated aid resources (58) tagged to IRS Form 13614-C intake fields. `meta` has 
 
 ## Other committed data
 
+- `etl/crossover/harassment_findings.csv`: `bbl`, `harassment_findings` (count of HPD litigations with a harassment finding, 330 findings on 320 BBLs, exported from the rml database 2026-12-11). Public-record building facts, no names.
 - `datasets/LICENSE`: CC0-1.0 text for the data.
 - `site/catalog.json`: manifest of every file under `datasets/` with bytes, sha256, columns or top-level keys, plus the LFS entry for `module3.sqlite`.
 - `etl/crossover/ct2020_neighborhood_crosswalk.csv`: `ct2020` (11-digit GEOID), `borough`, `borough_name`, `nta2020`. Maps 2020 tracts to NTA names.

@@ -11,6 +11,7 @@ First tagged release. Nothing is pushed or tagged yet; see `RELEASE_CHECKLIST.md
 - Taxed at FY2026 class rates, net of partial exemptions, per tax subclass (1A-1D and 4A are back), co-ops classified by DOF building class, rentals no longer labelled `coop`.
 - Housing and crossover extracts rebuilt from the FY2026 parcels joined to the Aug 2026 housing snapshot (`etl/crossover/build_combined.py`). Tax columns in those files now come from the same database as everything else.
 - Rollups, sales benchmarks, condo index and stage 5 JSON regenerated from the rebuild.
+- **Harassment correction.** The housing source counted "No Harassment" outcomes as findings (7,620 vs 330 real). Counts now come from `etl/crossover/harassment_findings.csv`; `harassment_abated_buildings.csv` dropped from 402 to 12 rows.
 - Heat complaint columns removed (source was all zeros). Street View images removed from the CC0 dataset.
 
 ### Known gaps
