@@ -30,6 +30,13 @@ Status as of 2026-12-11 on branch `release-prep`. Nothing has been pushed or tag
 - `j51_current` (`y7az-s7wc`) is the historical J-51 dataset, last updated 2019. Its row count trips a stage 1 warning and it feeds nothing now that abatements come from `rgyu-ii48`.
 - `etl/dof_reference.json` holds DOF FY2026 figures; update it with the fiscal year or `make refresh` refuses to validate.
 
+## Refresh and deploy
+
+- [ ] Install the draft systemd units in `deploy/` on the thinkpad when ready (they are not installed or enabled). Needs a venv with `pip install .[etl]` and `NYC_HOUSING_DB` in `~/.config/nyc-civic-data/refresh.env`. Do one manual `systemctl --user start nyc-civic-data-refresh.service` first.
+- [ ] Decide whether `etl/refresh_state.json` seed values (taken 2026-12-11 after the build) are acceptable as the baseline; hpd and hpd_buildings change daily, so the weekly timer will normally rebuild.
+- [ ] `make refresh` publishes nothing by default; `--publish` writes into the checkout without committing.
+- The refresh was run for real twice here (forced, from existing downloads). Both rebuilt `module3.sqlite` byte-identical to the published file (sha256 e2e2450e...646c) and every CSV and JSON identical to the committed files. Do a fresh-download run on the thinkpad before relying on it unattended.
+
 ## Done in this pass
 
 - [x] Crossover rebuilt on the FY2026 parcels (`make combined`), reproducibility gap closed.

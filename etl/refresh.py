@@ -281,6 +281,7 @@ def main() -> int:
     ap.add_argument("--housing-db", type=Path, default=os.environ.get("NYC_HOUSING_DB"), help="SQLite file with the wml table ($NYC_HOUSING_DB)")
     ap.add_argument("--tax-db", type=Path, help="parcel DB to use when no tax stages run (default: work dir build, then ./module3.sqlite)")
     ap.add_argument("--workdir", type=Path, default=os.environ.get("NYC_REFRESH_WORKDIR", REPO / "dist" / ".work"), help="downloads, intermediates and the built DB (never committed)")
+    ap.add_argument("--dof-reference", type=Path, default=REF_PATH, help="DOF figures and tolerances (default: etl/dof_reference.json)")
     ap.add_argument("--dist", type=Path, default=REPO / "dist")
     ap.add_argument("--python", default=sys.executable, help="interpreter for the tax_roll pipeline (needs pandas, pyarrow, geopandas)")
     ap.add_argument("--offline", action="store_true", help="skip network freshness checks (feeds counted as unchanged unless --force)")
@@ -307,7 +308,7 @@ def main() -> int:
 
 def _run(args, t_start: float) -> int:
     state = load_state()
-    ref = json.loads(REF_PATH.read_text())
+    ref = json.loads(Path(args.dof_reference).read_text())
     today = dt.date.today().isoformat()
 
     # 1. freshness
