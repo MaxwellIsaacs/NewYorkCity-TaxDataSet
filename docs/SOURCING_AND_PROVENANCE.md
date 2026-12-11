@@ -86,12 +86,15 @@ NYC agencies periodically replace Socrata datasets under brand-new 4x4 identifie
 - **DOF Property Valuation (RPAD / PVAD):** Legacy tutorials and older `nycdb` configurations reference `yjxr-fw8i`. That view is frozen. Always use **`8y4t-faws`** (*Property Valuation and Assessment Data Tax Classes 1,2,3,4*), and explicitly filter to a single roll (`year='2026' AND period='3'` for the FY2026 final roll), because `8y4t-faws` stacks every tentative and final roll since 2023 (`11.7M+` cumulative rows).
 - **HPD Complaints and Problems:** Legacy pipelines ingest `uwyv-629c` (Complaints) and `a2nx-4u46` (Problems). Both were retired upstream when HPD merged them into **`ygpa-z7cr`**. Both our `hpd_complaints` (deduplicated by `complaintid`) and `hpd_complaint_problems` (keyed by `problemid`) projections read from `ygpa-z7cr`.
 
-### 2. Fully Exempt Government and Nonprofit Parcels Have Non-Zero `curtxbtot` in PVAD
+### 2. Taxable Billable AV Is `txbtot - txbextot`, Summed Over Every Record on the Lot
 
-In DOF's `8y4t-faws` assessment roll, fully exempt properties (public schools, NYCHA developments, churches, hospitals, and municipal parks) frequently carry a positive `curtxbtot` (`cur_taxable_assessed > 0`) even though `curactextot` (`total_exempt_value`) equals or exceeds `curacttot` (`cur_actual_assessed`).
+In DOF's `8y4t-faws` roll, `txbtot` is taxable assessed value *before* exemptions. Fully exempt properties (public schools, NYCHA developments, churches, hospitals, parks) carry a positive `txbtot` with an equal or larger `txbextot`, and partially exempt ones (abatement-era 421-a, J-51, senior and veteran exemptions, STAR) carry a smaller one.
 
-- **Impact if unhandled:** Multiplying `curtxbtot * class_tax_rate` bills billions of phantom property tax dollars to City Hall, St. Patrick's Cathedral, and Central Park, corrupting citywide effective tax rates.
-- **Pipeline rule:** Whenever `cur_exempt_total >= cur_actual_assessed` (or net taxable assessed after exemptions is zero), explicitly force `taxable_assessed = 0`, `gross_tax = 0`, and `net_tax = 0`.
+- **Impact if unhandled:** Multiplying `txbtot * class_tax_rate` bills billions of phantom dollars to City Hall and Central Park and overtaxes every partially exempt parcel.
+- **Pipeline rule:** `taxable_assessed = max(txbtot - txbextot, 0)`, read from the FIN* columns of the final roll (`period='3'`; `period='1'` is the tentative roll and has FIN* = 0). Summed by class over the FY2026 roll this equals the "Assessment Roll" line of DOF's FY2026 Annual Report Table 4 (26,947.4 / 119,291.9 / 28,313.9 / 133,962.3 $M).
+- **One lot, several records.** A BBL can carry a base record (`rectype='1'`, blank `easement`), easement records and REUC sub-idents (`rectype='3'`, utility equipment), sometimes in different tax classes. Together they hold about $9.9B of billable AV. Sum them into the lot and tax each at its own class rate; keeping one record per BBL drops that value.
+- **STAR.** `txbextot` includes STAR as an assessed-value exemption, while bills apply STAR as a capped tax credit. Taxing `txbtot - txbextot` therefore understates tax on STAR homes by the cap difference (about $14M citywide; up to ~$150 on a sampled bill).
+- **Subclasses.** `taxclass` values include `1A`-`1D` and `4A` as well as `2A`-`2C`. They are taxed at their class rate and must not be filtered out.
 
 ### 3. `has_421a` Exemptions vs. `total_abatement_amount` Bill Credits
 
@@ -99,7 +102,7 @@ New York tax law draws a strict statutory boundary between an **exemption** (whi
 
 - **421-a is an exemption, not an abatement.** Its dollar subsidy already appears inside the gap between `assessed_value` and `taxable_assessed` (sourced from DOF Exemption Detail `muvi-b6kx` and DOF's 421-a benefit lists, flagged by `has_421a = 1`). It does **not** appear as an abatement credit in `total_abatement_amount` unless the parcel also carries a separate abatement code.
 - **J-51 spans both.** Historically, J-51 granted both an assessed-value exemption (on rehabilitation value increases) and an annual tax-bill abatement credit; the reformed J-51 R program (`RPTL § 467-m`) operates through DOF exemption case rolls (`muvi-b6kx`).
-- **Deduplication rule:** In `rgyu-ii48` (Abatement Detail), `tccode` is free-form text (`"421"` substring or `"J51"` prefix). In `muvi-b6kx` (Exemption Detail), rows repeat across roll periods and must be deduplicated by `(parid, exmp_code)` rather than by max date alone.
+- **Deduplication rule:** In `rgyu-ii48` (Abatement Detail), `tccode` is free-form text (`"421"` substring or `"J51"` prefix). In `muvi-b6kx` (Exemption Detail), rows repeat across roll years and periods; filter to the same `year`/`period` as the PVAD roll. Abatement Detail is one snapshot per quarter keyed by `taxyr` (fiscal year) and `period` (`1Q`-`4Q`); the newest extract is already the next fiscal year, so pin `taxyr` (the pipeline uses `taxyr='2026' AND period='4Q'`).
 
 ### 4. Richmond County (Staten Island) Is Excluded from ACRIS
 

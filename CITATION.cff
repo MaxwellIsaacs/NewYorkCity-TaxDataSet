@@ -13,7 +13,7 @@ url: "https://data.paperroute.nyc"
 abstract: >-
   Unified open-data catalog, curated subset archive, and reproducible ETL
   monorepo for Paper Route NYC, linking New York City property tax
-  assessments (1,085,019 parcels, labelled FY2026), 20-dataset rental housing enforcement records
+  assessments (1,145,314 tax lots, FY2026 final roll), 20-dataset rental housing enforcement records
   (153.6M provenance-tracked facts), BBL-level tax-and-housing crossover
   findings, public residential sales benchmarks, multilingual VITA tax-aid
   intake mappings, New York statutory tax and housing cross-reference graphs,

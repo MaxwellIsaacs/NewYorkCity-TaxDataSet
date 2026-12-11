@@ -1,8 +1,10 @@
 # etl/tax_roll
 
-Five-stage FY2026 NYC property tax roll pipeline (from whopaystaxes). Produces the parcel SQLite database published as `module3.sqlite` (1,085,019 parcels) and the `datasets/tax_and_budget/` extracts.
+Five-stage FY2026 NYC property tax roll pipeline (from whopaystaxes). Produces the parcel SQLite database published as `module3.sqlite` (1,145,314 tax lots) and the `datasets/tax_and_budget/` extracts.
 
-The published `module3.sqlite` was built before `PVAD_ROLL` pinned a single roll and before `tax_rates.json` held FY2026 rates, so its values come mostly from the FY2023 roll. Stage 4 still taxes `curtxbtot` without subtracting `curtxbextot` (partial exemptions). See the root README's "Known data caveats".
+The roll is pinned in `pipeline/config.py`: `PVAD_YEAR = "2026"`, `PVAD_PERIOD = "3"` (final roll, per the dataset's data dictionary), FIN* values. Stage 2 hard-fails on any row from another year or period, sums easement and REUC records into their lot, and logs billable AV by class against DOF's FY2026 Table 4. Stage 4 taxes `txbtot - txbextot` at each record's class rate and subtracts abatements (`ABATEMENT_TAXYR`/`ABATEMENT_PERIOD`). Validation against DOF is in the root README's "Known data caveats".
+
+Set `NYC_TAX_ROLL_WORKDIR` to keep downloads, intermediates and outputs outside the checkout, and `CENSUS_API_KEY` for the ACS download (the Census API now rejects keyless requests).
 
 `rebuild_from_sqlite.py` regenerates `condo_index.json`, `replay_stats.json` and `lottery_pairs.json` from a built database using the stage 3 to 5 code, without the parquet intermediates.
 
