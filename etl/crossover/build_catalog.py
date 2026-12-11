@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "datasets"
 OUT = ROOT / "site" / "catalog.json"
 LICENSE = "CC0-1.0"
-SKIP_SUFFIX = {".jpg", ".png", ".gitkeep"}
+SKIP_SUFFIX = {".jpg", ".png", ".md"}
+SKIP_NAMES = {".gitkeep", ".gitignore"}
 
 
 def entry(p: Path) -> dict:
@@ -39,7 +40,7 @@ def entry(p: Path) -> dict:
 
 
 def main() -> None:
-    files = sorted(q for q in DATA.rglob("*") if q.is_file() and q.suffix not in SKIP_SUFFIX and q.name not in SKIP_SUFFIX)
+    files = sorted(q for q in DATA.rglob("*") if q.is_file() and q.suffix not in SKIP_SUFFIX and q.name not in SKIP_NAMES)
     cat = {
         "name": "nyc-civic-data",
         "license": LICENSE,

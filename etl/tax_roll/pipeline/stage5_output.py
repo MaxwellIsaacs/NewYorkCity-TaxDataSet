@@ -541,7 +541,7 @@ def generate_lottery_pairs_json():
             logger.warning(f"[lottery] Pair {pair_id}: BBL not found ({bbl_a} or {bbl_b})")
             continue
 
-        def _prop(bbl, label):
+        def _prop(bbl):
             p = core_idx.loc[bbl]
             return {
                 "bbl": bbl,
@@ -554,11 +554,10 @@ def generate_lottery_pairs_json():
                 "assessed_value": int(p.get("cur_actual_assessed", 0)),
                 "net_tax": int(p.get("net_tax", 0)),
                 "effective_rate": float(p.get("effective_rate", 0)),
-                "streetview_image": f"streetview/pair_{pair_id:03d}_{label}.jpg",
             }
 
-        prop_a = _prop(bbl_a, "a")
-        prop_b = _prop(bbl_b, "b")
+        prop_a = _prop(bbl_a)
+        prop_b = _prop(bbl_b)
         rate_a = prop_a["effective_rate"]
         rate_b = prop_b["effective_rate"]
         rate_ratio = max(rate_a, rate_b) / min(rate_a, rate_b) if min(rate_a, rate_b) > 0 else 0

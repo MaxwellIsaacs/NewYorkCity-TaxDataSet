@@ -238,8 +238,8 @@
     {
       "path": "datasets/tax_and_budget/lottery_pairs.json",
       "domain": "tax_and_budget",
-      "bytes": 44051,
-      "sha256": "88fc4048936b4116db07f4c2508f44f1dbc529bff75d68d554772a5908408d30",
+      "bytes": 38441,
+      "sha256": "82bc6816431c2067d4abd23366c652f92a94075b571966aa19ad3aae537aa4c9",
       "license": "CC0-1.0",
       "top_level": "array[51]"
     },
