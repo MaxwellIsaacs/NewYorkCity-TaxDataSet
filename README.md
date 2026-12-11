@@ -8,7 +8,7 @@ Formerly `NewYorkCity-TaxDataSet`. Datasets are `CC0-1.0`. Code is `AGPL-3.0-or-
 
 | Domain | Where | What |
 | --- | --- | --- |
-| Property tax and budget | `datasets/tax_and_budget/`, `module3.sqlite` (Git LFS) | 1,101,373 FY2026 parcels, tax class and borough rollups, neighborhood tax burden, the NYC-to-Albany fiscal drain, subsidized condo index, matched-value pairs |
+| Property tax and budget | `datasets/tax_and_budget/`, `module3.sqlite` (Git LFS) | 1,085,019 FY2026 parcels, tax class and borough rollups, neighborhood tax burden, the NYC-to-Albany fiscal drain, subsidized condo index, matched-value pairs |
 | Housing enforcement | `datasets/housing/`, `etl/housing/` | HPD, DOB, OATH, ACRIS, evictions, 311 and campaign finance pipeline, borough rollups |
 | Tax x housing crossover | `datasets/crossover/` | Neighborhood joins of tax rate against violation load, abated buildings with heavy violations, harassment findings |
 | Sales benchmarks | `datasets/sales_benchmarks/` | Median sale price and effective tax rate by borough, property type and neighborhood |
@@ -42,7 +42,7 @@ flowchart LR
     end
 
     subgraph STORE["Stores"]
-        SQL["module3.sqlite<br/>1.1M parcels"]
+        SQL["module3.sqlite<br/>1.09M parcels"]
         PG["PostgreSQL<br/>housing facts"]
         STAT["statutes.sqlite"]
     end
@@ -83,7 +83,7 @@ Solid arrows move data. The dotted arrow means every pipeline calls the shared n
 git clone <this repo> && cd nyc-civic-data
 make test                      # pytest: normalizers plus dataset invariants
 python3 -c "import csv; print(next(csv.DictReader(open('datasets/tax_and_budget/tax_class_summary.csv'))))"
-git lfs pull                   # optional: the 1.1M-parcel SQLite database
+git lfs pull                   # optional: the 1.09M-parcel SQLite database
 ```
 
 Normalizers need no dependencies:

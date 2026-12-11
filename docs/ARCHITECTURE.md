@@ -6,7 +6,7 @@
 
 1. **Deterministic joins before analytics.** Every parcel identifier, street address, and statutory cross-reference passes through shared normalizers in `pkg/nyc_civic/` before any cross-domain join executes.
 2. **Mechanical provenance.** In our housing accountability store (`app.fact`), every record carries `source_dataset`, `source_pk`, `source_row_url`, and `source_timestamp`. Aggregations are pure arithmetic over traceable official records.
-3. **Right-sized storage tiers.** Parcel-wide fiscal snapshots (`1,101,373` FY2026 lots) ship in an embedded Git LFS SQLite database (`module3.sqlite`) for instant local querying. High-cardinality multi-year agency histories (`153.6M+` rows across 20 datasets) live in PostgreSQL (`rml`) and export audited, PII-free summary tables into `datasets/`.
+3. **Right-sized storage tiers.** Parcel-wide fiscal snapshots (`1,085,019` FY2026 lots) ship in an embedded Git LFS SQLite database (`module3.sqlite`) for instant local querying. High-cardinality multi-year agency histories (`153.6M+` rows across 20 datasets) live in PostgreSQL (`rml`) and export audited, PII-free summary tables into `datasets/`.
 4. **Privacy by construction.** Tenant identities, complainant names, and natural-person home addresses are excluded at the projection and export boundary, never hidden solely in frontend UI code.
 
 ---
@@ -47,7 +47,7 @@ flowchart TD
     end
 
     subgraph Stores["Analytical Stores"]
-        DB_SQLITE["module3.sqlite (Git LFS: 1,101,373 Parcels, 2,327 Census Tracts)"]
+        DB_SQLITE["module3.sqlite (Git LFS: 1,085,019 Parcels, 2,327 Census Tracts)"]
         DB_PG["PostgreSQL rml (153.6M app.fact Rows, 121.5K Portfolios, 1.16M Addresses)"]
     end
 
@@ -235,7 +235,7 @@ sequenceDiagram
 | Directory / File | Responsibility | Storage & Format |
 | --- | --- | --- |
 | `pkg/nyc_civic/` | Pure-Python, zero-DB-dependency normalizers for NYC BBLs, borough addresses, and NY statutory citations. | Python package (`pip install -e .`) |
-| `module3.sqlite` | Complete FY2026 parcel-level tax roll (`1,101,373` properties), `2,327` census tracts, and reference rates. | SQLite 3 database tracked via Git LFS (`314 MB`) |
+| `module3.sqlite` | Complete FY2026 parcel-level tax roll (`1,085,019` properties), `2,327` census tracts, and reference rates. | SQLite 3 database tracked via Git LFS (`314 MB`) |
 | `datasets/` | Human-readable, spreadsheet-friendly, PII-free extracts across all seven Paper Route domains. | CSV, JSON, JSONL (`CC0-1.0` public domain) |
 | `etl/` | Reproducible extraction, normalization, statutory graph construction, GTFS-RT decoding, and subset builders. | Python 3.11+ & SQL pipelines (`AGPL-3.0-or-later`) |
 | `site/` | Static open-data catalog UI and machine-readable `catalog.json` powering `data.paperroute.nyc`. | HTML, CSS, JS, JSON |

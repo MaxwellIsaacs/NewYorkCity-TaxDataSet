@@ -43,7 +43,7 @@ def main() -> None:
     cat = {
         "name": "nyc-civic-data",
         "license": LICENSE,
-        "lfs": {"module3.sqlite": "Git LFS, 1,101,373 FY2026 parcels, run `git lfs pull`"},
+        "lfs": {"module3.sqlite": "Git LFS, 1,085,019 FY2026 parcels, run `git lfs pull`"},
         "datasets": [entry(p) for p in files],
     }
     OUT.write_text(json.dumps(cat, indent=2) + "\n")

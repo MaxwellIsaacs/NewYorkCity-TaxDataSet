@@ -1,6 +1,6 @@
 # etl/tax_roll
 
-Five-stage FY2026 NYC property tax roll pipeline (from whopaystaxes). Produces the 1,101,373-parcel SQLite database behind `module3.sqlite` and the `datasets/tax_and_budget/` extracts.
+Five-stage FY2026 NYC property tax roll pipeline (from whopaystaxes). Produces the 1,085,019-parcel SQLite database behind `module3.sqlite` and the `datasets/tax_and_budget/` extracts.
 
 ```bash
 cd etl/tax_roll

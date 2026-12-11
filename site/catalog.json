@@ -2,7 +2,7 @@
   "name": "nyc-civic-data",
   "license": "CC0-1.0",
   "lfs": {
-    "module3.sqlite": "Git LFS, 1,101,373 FY2026 parcels, run `git lfs pull`"
+    "module3.sqlite": "Git LFS, 1,085,019 FY2026 parcels, run `git lfs pull`"
   },
   "datasets": [
     {
