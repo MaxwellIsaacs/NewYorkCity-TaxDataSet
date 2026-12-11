@@ -15,8 +15,8 @@
     {
       "path": "datasets/crossover/abated_high_violation_buildings.csv",
       "domain": "crossover",
-      "bytes": 199467,
-      "sha256": "9c13cc0b0e84b342cc80e69fcdb9e63947b5ea26154a991ad7d3c0c85a68beb1",
+      "bytes": 196055,
+      "sha256": "ef99e13ff7eded8c440cf0cfc8cc833985e483537016d451dbd35bb8da6f3dfb",
       "license": "CC0-1.0",
       "columns": [
         "bbl",
@@ -38,7 +38,6 @@
         "open_c",
         "litigations",
         "harassment_findings",
-        "heat_complaints",
         "nta2020"
       ],
       "rows": 1698
@@ -46,8 +45,8 @@
     {
       "path": "datasets/crossover/harassment_abated_buildings.csv",
       "domain": "crossover",
-      "bytes": 47501,
-      "sha256": "ed644e9e2e2274799c939c6e1ecd2a3c4f0c057999223e6e24524657e94467e7",
+      "bytes": 46679,
+      "sha256": "4035b9e2a4b05557daa8e7e366c3705d08b09cedd2db3986df4cca07601b7fd5",
       "license": "CC0-1.0",
       "columns": [
         "bbl",
@@ -69,7 +68,6 @@
         "open_c",
         "litigations",
         "harassment_findings",
-        "heat_complaints",
         "nta2020"
       ],
       "rows": 403
@@ -77,8 +75,8 @@
     {
       "path": "datasets/crossover/nta_housing_and_tax.csv",
       "domain": "crossover",
-      "bytes": 26966,
-      "sha256": "6a9130d25da7ddfb2b08af8677f48a1a6b2e23a8558a8af454b61c3d2b18cc7c",
+      "bytes": 26448,
+      "sha256": "c38e1b9b763756e1de858c5300b24a9b8b3fe741e754d92950ca844b492a3cdd",
       "license": "CC0-1.0",
       "columns": [
         "nta2020",
@@ -94,7 +92,6 @@
         "total_open_bc",
         "open_bc_per_100_units",
         "total_open_c",
-        "total_heat_complaints",
         "total_hpd_litigations",
         "total_harassment_findings",
         "tract_median_household_income",
@@ -124,8 +121,8 @@
     {
       "path": "datasets/housing/borough_housing_summary.csv",
       "domain": "housing",
-      "bytes": 520,
-      "sha256": "71752d08149a439127beb1b0173a94bcd81aa4a1fa129eccc40e6b1d3c982930",
+      "bytes": 488,
+      "sha256": "dc72f806b33f1d966c7d3c167a4d203c85d90a83345af38b6047b3dd4ba3a140",
       "license": "CC0-1.0",
       "columns": [
         "borough",
@@ -137,8 +134,7 @@
         "total_all_violations",
         "total_hpd_litigations",
         "buildings_with_harassment_finding",
-        "total_harassment_findings",
-        "total_heat_complaints"
+        "total_harassment_findings"
       ],
       "rows": 5
     },
@@ -224,8 +220,8 @@
     {
       "path": "datasets/tax_and_budget/condo_index.json",
       "domain": "tax_and_budget",
-      "bytes": 132687,
-      "sha256": "6b680265c159eedf8fb5b09717695d53be06894e8d06b28c29dd562f7919c84d",
+      "bytes": 127687,
+      "sha256": "708ca053aeea86bde88608023a54ca5fafcb352db5d5c5c5215f1d4aeff514e6",
       "license": "CC0-1.0",
       "top_level": [
         "buildings",
@@ -308,9 +304,10 @@
     {
       "path": "datasets/tax_prep_and_aid/vita_sites.csv",
       "domain": "tax_prep_and_aid",
-      "bytes": 65085,
-      "sha256": "1ab0c44a86512b4b3641616f1eaae1a60102adf89c9e152b809950ddb42fae07",
+      "bytes": 65806,
+      "sha256": "dcc1505452334f6d0c62511b835c9374776aaac46450aed1944060c0e08dd264",
       "license": "CC0-1.0",
+      "note": "Historical: NYC Open Data 5kqf-fg3n, rows last updated 2019-07-24 (2019 filing season). Confirm hours and status with providers.",
       "columns": [
         "site_key",
         "status",
@@ -331,7 +328,6 @@
         "appointment_or_walk_in",
         "open_date",
         "close_date",
-        "ada_accessible",
         "bbl",
         "nta",
         "latitude",
@@ -342,9 +338,10 @@
     {
       "path": "datasets/tax_prep_and_aid/vita_sites.json",
       "domain": "tax_prep_and_aid",
-      "bytes": 142369,
-      "sha256": "8c24e1e9c13c0bc29d64e5683578dd5de74fe49159dab2922618e9cb5e59136a",
+      "bytes": 138873,
+      "sha256": "29c0d41ddf6ba30a9124584cce4d4af6586acd3d3893beae18fb463997489b62",
       "license": "CC0-1.0",
+      "note": "Historical: NYC Open Data 5kqf-fg3n, rows last updated 2019-07-24 (2019 filing season). Confirm hours and status with providers.",
       "top_level": "array[184]"
     }
   ]

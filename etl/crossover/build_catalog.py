@@ -17,6 +17,11 @@ OUT = ROOT / "site" / "catalog.json"
 LICENSE = "CC0-1.0"
 SKIP_SUFFIX = {".jpg", ".png", ".md"}
 SKIP_NAMES = {".gitkeep", ".gitignore"}
+# Free-text caveats attached to catalog entries, keyed by repo-relative path.
+NOTES = {
+    "datasets/tax_prep_and_aid/vita_sites.csv": "Historical: NYC Open Data 5kqf-fg3n, rows last updated 2019-07-24 (2019 filing season). Confirm hours and status with providers.",
+    "datasets/tax_prep_and_aid/vita_sites.json": "Historical: NYC Open Data 5kqf-fg3n, rows last updated 2019-07-24 (2019 filing season). Confirm hours and status with providers.",
+}
 
 
 def entry(p: Path) -> dict:
@@ -28,6 +33,9 @@ def entry(p: Path) -> dict:
         "sha256": hashlib.sha256(raw).hexdigest(),
         "license": LICENSE,
     }
+    note = NOTES.get(e["path"])
+    if note:
+        e["note"] = note
     if p.suffix == ".csv":
         with open(p, newline="") as f:
             r = csv.reader(f)

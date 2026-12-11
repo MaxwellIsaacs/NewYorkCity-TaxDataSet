@@ -561,7 +561,6 @@ def build_housing_and_crossover_tables(
         tot_lit,
         with_harass,
         tot_harass,
-        tot_heat,
     ) in cur.execute(
         """
         SELECT
@@ -573,8 +572,7 @@ def build_housing_and_crossover_tables(
             SUM(COALESCE(w.all_viol, 0)) AS total_all_violations,
             SUM(COALESCE(w.litigations, 0)) AS total_hpd_litigations,
             SUM(CASE WHEN COALESCE(w.harassment_findings, 0) > 0 THEN 1 ELSE 0 END) AS buildings_with_harassment_finding,
-            SUM(COALESCE(w.harassment_findings, 0)) AS total_harassment_findings,
-            SUM(COALESCE(w.heat_complaints, 0)) AS total_heat_complaints
+            SUM(COALESCE(w.harassment_findings, 0)) AS total_harassment_findings
         FROM properties p
         JOIN wml w USING (bbl)
         GROUP BY p.borough
@@ -592,7 +590,6 @@ def build_housing_and_crossover_tables(
             int(tot_lit),
             int(with_harass),
             int(tot_harass),
-            int(tot_heat),
         ])
     counts["borough_housing_summary.csv"] = write_csv(
         out_dir / "housing" / "borough_housing_summary.csv",
@@ -607,7 +604,6 @@ def build_housing_and_crossover_tables(
             "total_hpd_litigations",
             "buildings_with_harassment_finding",
             "total_harassment_findings",
-            "total_heat_complaints",
         ],
         bh_rows,
     )
@@ -622,8 +618,8 @@ def build_housing_and_crossover_tables(
     bin_mtpus: dict[str, list[float]] = defaultdict(list)
 
     nta_boro_counts: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
-    # [matched, c2_cnt, units, c2_mv, c2_nt, abated_cnt, ab_usd, open_bc, open_c, heat, lit, harass]
-    nta_agg: dict[str, list[int]] = defaultdict(lambda: [0] * 12)
+    # [matched, c2_cnt, units, c2_mv, c2_nt, abated_cnt, ab_usd, open_bc, open_c, lit, harass]
+    nta_agg: dict[str, list[int]] = defaultdict(lambda: [0] * 11)
     nta_c2_ers: dict[str, list[float]] = defaultdict(list)
 
     abated_high_viol: list[tuple[int, str, list[object]]] = []
@@ -652,8 +648,7 @@ def build_housing_and_crossover_tables(
             COALESCE(w.open_bc, 0),
             COALESCE(w.open_c, 0),
             COALESCE(w.litigations, 0),
-            COALESCE(w.harassment_findings, 0),
-            COALESCE(w.heat_complaints, 0)
+            COALESCE(w.harassment_findings, 0)
         FROM properties p
         JOIN wml w USING (bbl)
     """
@@ -681,7 +676,6 @@ def build_housing_and_crossover_tables(
         open_c,
         litigations,
         harassment_findings,
-        heat_complaints,
     ) in cur.execute(join_query):
         boro = int(borough)
         tc = str(taxclass or "")
@@ -697,7 +691,6 @@ def build_housing_and_crossover_tables(
         oc = int(open_c)
         lit = int(litigations)
         harass = int(harassment_findings)
-        heat = int(heat_complaints)
         nta = resolve_nta(raw_nta, ct2020, crosswalk)
 
         # Flagship "Pays Twice": Class 2 rental buildings
@@ -731,9 +724,8 @@ def build_housing_and_crossover_tables(
                 ag[6] += ab
             ag[7] += bc
             ag[8] += oc
-            ag[9] += heat
-            ag[10] += lit
-            ag[11] += harass
+            ag[9] += lit
+            ag[10] += harass
 
         # BBL-level crossover subsets (NEVER include owner string)
         need_abated_viol = ptype in ("rental", "coop", "condo") and ab > 0 and bc >= 20
@@ -763,7 +755,6 @@ def build_housing_and_crossover_tables(
                 oc,
                 lit,
                 harass,
-                heat,
                 nta,
             ]
             if need_abated_viol:
@@ -832,7 +823,6 @@ def build_housing_and_crossover_tables(
                 ag[8],
                 ag[9],
                 ag[10],
-                ag[11],
                 fmt_int(demo_inc),
                 fmt_int(demo_rent),
                 fmt_float(demo_renter, 4),
@@ -855,7 +845,6 @@ def build_housing_and_crossover_tables(
             "total_open_bc",
             "open_bc_per_100_units",
             "total_open_c",
-            "total_heat_complaints",
             "total_hpd_litigations",
             "total_harassment_findings",
             "tract_median_household_income",
@@ -885,7 +874,6 @@ def build_housing_and_crossover_tables(
         "open_c",
         "litigations",
         "harassment_findings",
-        "heat_complaints",
         "nta2020",
     ]
 

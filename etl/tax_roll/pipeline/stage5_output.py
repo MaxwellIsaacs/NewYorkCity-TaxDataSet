@@ -336,7 +336,6 @@ def generate_condo_index_json():
             "counterfactual_annual_tax": int(row.get("counterfactual_tax", 0)) if pd.notna(row.get("counterfactual_tax")) else 0,
             "annual_subsidy": int(row["annual_subsidy"]),
             "per_unit_subsidy": int(row.get("per_unit_subsidy", 0)) if pd.notna(row.get("per_unit_subsidy")) else 0,
-            "has_421a": bool(row.get("has_421a", False)),
             "has_j51": bool(row.get("has_j51", False)),
             "year_built": int(row.get("year_built", 0)) if pd.notna(row.get("year_built")) else None,
             "comparison_neighborhood": None,

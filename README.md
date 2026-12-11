@@ -13,7 +13,7 @@ Formerly `NewYorkCity-TaxDataSet`. Datasets are `CC0-1.0`. Code is `AGPL-3.0-or-
 | Tax x housing crossover | `datasets/crossover/` | Neighborhood joins of tax rate against violation load, abated buildings with heavy violations, harassment findings |
 | Sales benchmarks | `datasets/sales_benchmarks/` | Median sale price and effective tax rate by borough, property type and neighborhood |
 | Tax law | `etl/tax_law/` | Deterministic NY statute parser and cross-reference graph |
-| Tax prep and aid | `etl/tax_prep/` | Free tax prep site fetcher and resource matcher |
+| Tax prep and aid | `datasets/tax_prep_and_aid/`, `etl/tax_prep/` | Free tax prep site list (historical: 2019 filing season, the last upstream update), curated aid resources, fetcher and resource matcher |
 | Transit | `etl/transit/` | LIRR and Metro-North GTFS-RT decoding |
 
 Every committed extract is listed with columns, row counts and checksums in [`site/catalog.json`](site/catalog.json).
@@ -123,8 +123,9 @@ The CSV and JSON extracts under `datasets/` never carry owner strings, and no te
 
 ## Known data caveats
 
-- `has_421a` is `0` on every row of the source database. Use `total_abatement_amount > 0` for abatements, and `has_j51` to separate J-51 from the rest.
-- `total_heat_complaints` is `0` across `datasets/housing/borough_housing_summary.csv`. Treat it as not populated, not as zero complaints.
+- **421-a flag.** `has_421a` is `0` on every row of `module3.sqlite`, so it says nothing. Use `total_abatement_amount > 0` for abatements and `has_j51` to separate J-51. The flag is not carried into any committed extract.
+- **Heat complaints are not published.** `heat_complaints` is zero on every row of the housing join the extracts are built from, so the former `heat_complaints` and `total_heat_complaints` columns were all zero. They have been removed from the housing and crossover extracts rather than published as zero complaints.
+- **VITA sites are historical.** `datasets/tax_prep_and_aid/vita_sites.*` reproduces NYC Open Data `5kqf-fg3n`, whose rows were last updated in July 2019 and describe the 2019 filing season. Confirm hours and status with each provider. `zip` is parsed from the upstream mapped address because the upstream `postcode` field is empty. Upstream `ada_accessible` is empty on every row and is not published.
 
 ## Citing
 

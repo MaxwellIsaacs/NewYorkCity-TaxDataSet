@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -26,8 +27,11 @@ URL = f"https://data.cityofnewyork.us/resource/{DATASET}.json?$limit=5000"
 FIELDS = [
     "site_key", "status", "provider", "site_name", "address", "borough", "zip", "phone", "website",
     "income_limit", "languages", "itin", "self_employed", "amended_return", "prior_year", "aarp",
-    "appointment_or_walk_in", "open_date", "close_date", "ada_accessible", "bbl", "nta", "latitude", "longitude",
+    "appointment_or_walk_in", "open_date", "close_date", "bbl", "nta", "latitude", "longitude",
 ]
+# Upstream `postcode` and `ada_accessible` are empty on every row. The ZIP is recovered from
+# `mappedaddress` ("89-17 139th Street, Queens NY, 11435"); `ada_accessible` is not published.
+MAPPED_ZIP = re.compile(r",\s*(\d{5})\s*$")
 
 
 def fetch(url: str, tries: int = 4) -> list[dict]:
@@ -47,19 +51,27 @@ def clean(v: object) -> str:
     return str(v or "").strip().strip('"').strip()
 
 
+def zip_code(r: dict) -> str:
+    z = clean(r.get("postcode"))
+    if z:
+        return z
+    m = MAPPED_ZIP.search(clean(r.get("mappedaddress")))
+    return m.group(1) if m else ""
+
+
 def normalize(r: dict) -> dict:
     addr = " ".join(x for x in (clean(r.get("building")), clean(r.get("street")), clean(r.get("unit"))) if x)
     return {
         "site_key": clean(r.get("sitekey")), "status": clean(r.get("sitestatus")),
         "provider": clean(r.get("providername")), "site_name": clean(r.get("sitename")),
-        "address": addr, "borough": clean(r.get("borough")), "zip": clean(r.get("postcode")),
+        "address": addr, "borough": clean(r.get("borough")), "zip": zip_code(r),
         "phone": clean(r.get("phone")), "website": clean(r.get("website")),
         "income_limit": clean(r.get("incomelimit")), "languages": clean(r.get("l1")),
         "itin": clean(r.get("itin")), "self_employed": clean(r.get("selfemployed")),
         "amended_return": clean(r.get("amendedreturn")), "prior_year": clean(r.get("prioryear")),
         "aarp": clean(r.get("aarp")), "appointment_or_walk_in": clean(r.get("s1")),
         "open_date": clean(r.get("opendateiso")), "close_date": clean(r.get("closedateiso")),
-        "ada_accessible": clean(r.get("ada_accessible")), "bbl": clean(r.get("bbl")), "nta": clean(r.get("nta")),
+        "bbl": clean(r.get("bbl")), "nta": clean(r.get("nta")),
         "latitude": clean(r.get("latitude")), "longitude": clean(r.get("longitude")),
     }
 

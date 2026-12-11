@@ -16,6 +16,6 @@ Rules the script enforces:
 - Abatements use `total_abatement_amount > 0`. `has_421a` in the source is unreliable.
 - `ct2020_neighborhood_crosswalk.csv` maps census tracts to NTA names.
 
-Known gap: heat complaint counts are 0 in the source join, so `total_heat_complaints` is not populated.
+Known gap: `wml.heat_complaints` is zero on every row of the combined database (the 311 join behind it matched nothing), so heat complaint columns are not produced. Add them back once that join is fixed.
 
 Reproducibility gap: the `wml` table in the combined database is built by the wpt-wml-maps join of the tax roll and the housing store. That join script is not in this repo yet, so crossover outputs are reproducible from the combined database but not end to end from raw sources.
