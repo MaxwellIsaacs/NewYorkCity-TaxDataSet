@@ -307,7 +307,9 @@ def generate_condo_index_json():
     MIN_UNITS = 10
     positive = condos[
         (condos["annual_subsidy"] > 0) &
-        (condos["actual_tax"].fillna(0) > 0) &
+        # >= $1, not > 0: when an abatement equals the whole bill (Brooklyn
+        # Bridge Park PILOT lots) gross - abatement leaves float residue of cents.
+        (condos["actual_tax"].fillna(0) >= 1) &
         (condos["total_units"].fillna(0) >= MIN_UNITS)
     ].copy()
     if len(positive) == 0:
