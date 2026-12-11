@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import logging
 import time
 import zipfile
@@ -246,6 +247,9 @@ def _download_acs(source_name: str, source_cfg: dict, dest_dir: Path, force: boo
         variables = table_cfg["variables"]
         var_str = ",".join(variables)
         url = f"{base_url}?get=NAME,{var_str}&for=tract:*&in=state:{config.NYC_STATE_FIPS}&in=county:{county_list}"
+        # The Census API now redirects keyless requests to missing_key.html.
+        if os.environ.get("CENSUS_API_KEY"):
+            url += f"&key={os.environ['CENSUS_API_KEY']}"
         logger.info(f"[{source_name}] Fetching ACS table {table_name}")
 
         for attempt in range(2):

@@ -335,7 +335,7 @@ def clean_hpd_buildings(fiscal_year: str) -> pd.DataFrame:
     Output: bbl, hpd_units (sum of legalclassa across active buildings on the lot)
     """
     raw_path = config.RAW_DIR / "hpd_buildings" / fiscal_year / "hpd_buildings.csv"
-    if not raw_path.exists():
+    if not raw_path.exists() and not raw_path.with_name(raw_path.name + ".gz").exists():
         logger.warning(f"[hpd_buildings] File not found: {raw_path}, skipping")
         return pd.DataFrame()
 
@@ -538,7 +538,7 @@ def clean_acs(fiscal_year: str) -> pd.DataFrame:
             pct_white_nh, pct_black_nh, pct_hispanic, pct_asian_nh, nta2020
     """
     raw_path = config.RAW_DIR / "acs" / fiscal_year / "acs_combined.csv"
-    if not raw_path.exists():
+    if not raw_path.exists() and not raw_path.with_name(raw_path.name + ".gz").exists():
         logger.warning(f"[acs] File not found: {raw_path}, skipping")
         return pd.DataFrame()
 
