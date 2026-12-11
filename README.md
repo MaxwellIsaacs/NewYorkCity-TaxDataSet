@@ -18,6 +18,15 @@ Formerly `NewYorkCity-TaxDataSet`. Datasets are `CC0-1.0`. Code is `AGPL-3.0-or-
 
 Every committed extract is listed with columns, row counts and checksums in [`site/catalog.json`](site/catalog.json).
 
+## Headline numbers and data vintage
+
+- **Parcel database:** `module3.sqlite`, 1,145,314 tax lots, built from DOF's FY2026 final assessment roll (Socrata `8y4t-faws`, year 2026, period 3), FY2026 class rates, net of exemptions and the 4Q 2026 abatement snapshot. Built December 2026. Net tax is within 0.35% of DOF's net levy billed (Annual Report FY2026, Table 4).
+- **Class 1 vs class 2:** on lots with billable value, class 1 pays an effective rate of about **0.68%** of market value and class 2 about **3.56%**, a ratio of about **5.3**. DOF's own figures are 0.679% and 3.513%.
+- **Housing snapshot: August 2026.** Violation, litigation and harassment counts in `datasets/housing/` and `datasets/crossover/` come from a one-time Aug 2026 export of the housing table (`wml`), joined by BBL to the FY2026 parcels. They are not refreshed with the tax roll. 890,916 parcels have a housing record.
+- **Known abatement gap:** the abatement source (`rgyu-ii48`) totals $1,555.3M against DOF's $1,692.9M. The shortfall is SCRIE/DRIE ($181.2M), which has no published parcel-level data. See Known data caveats.
+- **Crossover finding:** among class 2 rental buildings, aggregate effective rate (net tax over market value) rises with open class B/C violations, from 3.0% for buildings with none to 3.6% for buildings with 20 or more. This replaces an earlier flat result (about 5.0% in every bin) that came from an old roll which taxed exempt property. About 13% of buildings in each bin pay no net tax, which pulls the per-building mean down.
+
+
 ## How the data flows
 
 ```mermaid
@@ -83,7 +92,7 @@ Solid arrows move data. The dotted arrow means every pipeline calls the shared n
 git clone <this repo> && cd nyc-civic-data
 make test                      # pytest: normalizers plus dataset invariants
 python3 -c "import csv; print(next(csv.DictReader(open('datasets/tax_and_budget/tax_class_summary.csv'))))"
-git lfs pull                   # optional: the 1.09M-parcel SQLite database
+git lfs pull                   # optional: the 1.15M-parcel SQLite database
 ```
 
 Normalizers need no dependencies:
@@ -103,6 +112,7 @@ str(parse_ny_citation("RPTL section 421-a(2)(b)"))  # 'NYS-RPTL §421-a(2)(b)'
 | --- | --- |
 | `make test` | Run the test suite |
 | `make tax-subsets` | Regenerate the tax and sales extracts and the stage 5 JSON from `module3.sqlite` (JSON step needs `pip install .[etl]`) |
+| `make combined` | Build the combined tax + housing database from `module3.sqlite` and the housing `wml` table (`HOUSING_DB=path COMBINED_DB=path`) |
 | `make subsets` | Regenerate every CSV, including housing and crossover, from a combined database with the `wml` table (`NYC_COMBINED_SQLITE=path`) |
 | `make catalog` | Regenerate `site/catalog.json` |
 | `make tax-roll` | Run the five-stage FY2026 tax roll pipeline (needs `pip install .[etl]`) |
@@ -110,6 +120,7 @@ str(parse_ny_citation("RPTL section 421-a(2)(b)"))  # 'NYS-RPTL §421-a(2)(b)'
 
 ## Docs
 
+- [Data dictionary](docs/DATA_DICTIONARY.md): every file, column, unit, source and caveat
 - [Architecture](docs/ARCHITECTURE.md): the ETL DAG, join key graph and layer boundaries
 - [Sourcing and provenance](docs/SOURCING_AND_PROVENANCE.md): every upstream feed, identifier and known gotcha
 - [Legal and privacy](docs/LEGAL_AND_PRIVACY.md): what is published, what is redacted, takedown workflow
@@ -138,7 +149,7 @@ The CSV and JSON extracts under `datasets/` never carry owner strings, and no te
 - **DOF's own FY2026 figures.** NYC Department of Finance, *Annual Report on the NYC Property Tax, FY2026* (Fast Facts and Table 4): levy $37,976.6M, net levy billed after abatements and STAR $36,184.2M. Net levy over taxable market value: class 1 $5,306.9M on $781.3B (0.68%), class 2 $13,880.3M on $395.1B (3.51%), class 3 $3,145.0M on $63.2B (4.98%), class 4 $13,852.1M on $334.8B (4.14%). Class 2 pays about 5.2 times the class 1 effective rate.
 - **Effective rates in the rollups include exempt property in the denominator.** `weighted_effective_rate` in `tax_class_summary.csv` and `borough_property_summary.csv` is total net tax over total market value of every parcel, including fully exempt ones. DOF excludes fully exempt property. The gap is largest for class 4 (2.19% for subclass 4 here, 4.14% from DOF). Over lots with billable value only, the database gives class 1 0.677% and class 2 3.558% (DOF: 0.679% and 3.513%).
 - **Earlier versions of the database and rollups.** Until December 2026 the published `module3.sqlite` (1,085,019 parcels) mixed rolls (market values matched the FY2023 roll for 260 of 300 sampled parcels, none FY2026), used FY2021-23 class rates, did not subtract partial exemptions, dropped tax subclasses 1A-1D and 4A, kept one assessment record per lot, and labelled rental buildings `coop`. Before that, the tax rollups came from a `combined.sqlite` (1,101,373 parcels, $53.95B net tax) that taxed fully exempt parcels. All files that depend only on the parcel database have been regenerated from the FY2026 rebuild, and `tests/test_catalog_and_subsets.py` checks their totals against it.
-- **Housing and crossover extracts still come from the older combined database.** `datasets/housing/borough_housing_summary.csv` and the four `datasets/crossover/` files need its `wml` housing table, which is not in `module3.sqlite`, so they were not regenerated. Their tax columns (`net_tax`, `effective_rate`, class 2 rates) come from that database and do not match `module3.sqlite`: `net_tax` differs on 1,679 of 1,698 rows of `abated_high_violation_buildings.csv` and 399 of 403 of `harassment_abated_buildings.csv`, and 65 and 17 of those rows are fully exempt in the FY2026 rebuild. Rebuilding them needs the `wml` join (see `etl/crossover/README.md`) run against `module3.sqlite`.
+- **Housing and crossover extracts.** Tax columns come from `module3.sqlite`. Housing counts are the Aug 2026 snapshot joined by BBL (`make combined`, see `etl/crossover/README.md`). 56,447 of 947,363 housing records have no parcel in the FY2026 roll (2 of them have malformed keys) and 254,398 parcels have no housing record. Abatement counts in these files omit SCRIE/DRIE.
 - **`property_type`.** Co-ops are DOF building classes C6, C8, CC, D0, D4, DC and R9; every other C and D class (except CM, mobile homes) is `rental`, and RR (condominium rentals) is `rental`. The rebuild has 144,548 `rental` and 7,448 `coop` lots.
 - **421-a flag.** `has_421a` is `0` on every row of `module3.sqlite`, so it says nothing. Use `total_abatement_amount > 0` for abatements and `has_j51` to separate J-51. The flag is not carried into any committed extract.
 - **Heat complaints are not published.** `heat_complaints` is zero on every row of the housing join the extracts are built from, so the former `heat_complaints` and `total_heat_complaints` columns were all zero. They have been removed from the housing and crossover extracts rather than published as zero complaints.
