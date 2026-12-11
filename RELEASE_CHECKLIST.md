@@ -5,7 +5,7 @@ Status as of 2026-12-11 on branch `release-prep`. Nothing has been pushed or tag
 ## Blocking before any push
 
 - [ ] **git-lfs is not installed on this machine.** `module3.sqlite` is committed as an LFS pointer (`oid sha256:e2e2450e...646c`, 333,037,568 bytes). The real file is `/home/max/nyc-civic-data-db/module3.fy2026.sqlite`. Install git-lfs, then `git lfs push --all <remote>` or push with LFS enabled so the object exists on the remote before (or with) the branch. A push without the object leaves a broken pointer.
-- [ ] Review the 20-odd commits on `release-prep` and merge to `main` (no history rewrite was done).
+- [ ] Review the 29 commits on `release-prep` and merge to `main` (no history rewrite was done).
 - [ ] Tag `v0.1.0rc1` (versions in `CITATION.cff`, `pyproject.toml`, `CHANGELOG.md` already agree).
 
 ## Decisions for the maintainer
