@@ -18,4 +18,15 @@ Rules the script enforces:
 
 Known gap: `wml.heat_complaints` is zero on every row of the combined database (the 311 join behind it matched nothing), so heat complaint columns are not produced. Add them back once that join is fixed.
 
-Reproducibility gap: the `wml` table in the combined database is built by the wpt-wml-maps join of the tax roll and the housing store. That join script is not in this repo yet, so crossover outputs are reproducible from the combined database but not end to end from raw sources.
+## Building the combined database
+
+```bash
+make combined TAX_DB=module3.sqlite HOUSING_DB=/path/to/combined.sqlite COMBINED_DB=work/combined.sqlite
+# or: python3 -I etl/crossover/build_combined.py --tax-db ... --housing-db ... --out ...
+```
+
+`build_combined.py` copies `properties`, `census_tracts` and `reference_rates` from the parcel database and re-keys the `wml` housing table to those parcels by BBL. Only housing facts are kept (open class B/C violations, all violations, HPD litigations, harassment findings, ACRIS mortgage fields). Every tax figure in the outputs therefore comes from the current `properties` table, never from the old roll copy. It also writes a `combined_provenance` table with the tax DB sha256, the housing snapshot date and the join counts.
+
+Housing snapshot: **Aug 2026**. The source `wml` table is a one-time export from the wpt-wml-maps join and is not refreshed by this repo (see the refresh notes in the top-level README for the optional export path). `wml.heat_complaints` and `wml.complaints_311` are zero on every source row (the 311 join matched nothing), so they are dropped and heat complaint columns are not produced.
+
+Join against the FY2026 parcel DB (1,145,314 parcels): 947,363 source wml rows; 890,916 matched; 56,447 have no parcel in the FY2026 roll (2 of those have a malformed blank-padded BBL); 254,398 parcels have no housing record.
