@@ -918,6 +918,13 @@ def parse_args() -> argparse.Namespace:
         default=CROSSWALK_PATH,
         help="Path to ct2020 -> nta2020 neighborhood crosswalk CSV.",
     )
+    parser.add_argument(
+        "--only",
+        choices=("all", "tax", "housing"),
+        default="all",
+        help="tax: tax_and_budget + sales_benchmarks tables only (needs properties, census_tracts); "
+        "housing: housing + crossover tables only (also needs wml); all: both (default).",
+    )
     return parser.parse_args()
 
 
@@ -941,7 +948,7 @@ def main() -> None:
                 "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
             )
         }
-        required = {"properties", "census_tracts", "wml"}
+        required = {"properties", "census_tracts"}
         missing = required - tables
         if missing:
             raise RuntimeError(
@@ -950,8 +957,16 @@ def main() -> None:
 
         nta_demo = load_nta_demographics(conn, crosswalk)
         counts = {}
-        counts.update(build_tax_and_sales_tables(conn, args.out_dir, crosswalk, nta_demo))
-        counts.update(build_housing_and_crossover_tables(conn, args.out_dir, crosswalk, nta_demo))
+        if args.only != "housing":
+            counts.update(build_tax_and_sales_tables(conn, args.out_dir, crosswalk, nta_demo))
+        if args.only != "tax":
+            if "wml" not in tables:
+                raise RuntimeError(
+                    f"SQLite database {sqlite_path} has no `wml` table, so housing and crossover "
+                    "tables cannot be built. Pass --only tax to build the tax and sales tables "
+                    "from module3.sqlite, or --sqlite combined.sqlite for everything."
+                )
+            counts.update(build_housing_and_crossover_tables(conn, args.out_dir, crosswalk, nta_demo))
     finally:
         conn.close()
 

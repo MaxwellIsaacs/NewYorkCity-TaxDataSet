@@ -10,7 +10,7 @@
       "taxclass": "1",
       "market_value": 4496000,
       "assessed_value": 269760,
-      "net_tax": 5407,
+      "net_tax": 5408,
       "effective_rate": 0.0012027529893238434
     },
     "property_b": {
@@ -22,7 +22,7 @@
       "taxclass": "4",
       "market_value": 4496000,
       "assessed_value": 2023200,
-      "net_tax": 215389,
+      "net_tax": 215390,
       "effective_rate": 0.047907
     },
     "rate_ratio": 39.83,
@@ -80,7 +80,7 @@
       "taxclass": "4",
       "market_value": 25935000,
       "assessed_value": 11670750,
-      "net_tax": 1213308,
+      "net_tax": 1213309,
       "effective_rate": 0.04678267403123193
     },
     "rate_ratio": 36.43,
@@ -97,7 +97,7 @@
       "taxclass": "1",
       "market_value": 24989000,
       "assessed_value": 1499340,
-      "net_tax": 46425,
+      "net_tax": 46426,
       "effective_rate": 0.001857855568450118
     },
     "property_b": {
@@ -126,7 +126,7 @@
       "taxclass": "1",
       "market_value": 24989000,
       "assessed_value": 1499340,
-      "net_tax": 46425,
+      "net_tax": 46426,
       "effective_rate": 0.001857855568450118
     },
     "property_b": {
@@ -155,7 +155,7 @@
       "taxclass": "1",
       "market_value": 7999000,
       "assessed_value": 479940,
-      "net_tax": 14919,
+      "net_tax": 14920,
       "effective_rate": 0.0018652015639454933
     },
     "property_b": {
@@ -213,7 +213,7 @@
       "taxclass": "1",
       "market_value": 4496000,
       "assessed_value": 269760,
-      "net_tax": 5407,
+      "net_tax": 5408,
       "effective_rate": 0.0012027529893238434
     },
     "property_b": {
@@ -242,7 +242,7 @@
       "taxclass": "1",
       "market_value": 20981000,
       "assessed_value": 1258860,
-      "net_tax": 35765,
+      "net_tax": 35766,
       "effective_rate": 0.0017046618926647918
     },
     "property_b": {
@@ -283,7 +283,7 @@
       "taxclass": "2",
       "market_value": 20425000,
       "assessed_value": 9191250,
-      "net_tax": 1127490,
+      "net_tax": 1127491,
       "effective_rate": 0.0552015
     },
     "rate_ratio": 28.52,
@@ -300,7 +300,7 @@
       "taxclass": "1",
       "market_value": 6487000,
       "assessed_value": 389220,
-      "net_tax": 7152,
+      "net_tax": 7153,
       "effective_rate": 0.0011026580129489749
     },
     "property_b": {
@@ -312,7 +312,7 @@
       "taxclass": "2",
       "market_value": 6497000,
       "assessed_value": 2923650,
-      "net_tax": 299699,
+      "net_tax": 299700,
       "effective_rate": 0.046128980113898724
     },
     "rate_ratio": 41.83,
@@ -370,7 +370,7 @@
       "taxclass": "2",
       "market_value": 26406000,
       "assessed_value": 11882700,
-      "net_tax": 1314309,
+      "net_tax": 1314310,
       "effective_rate": 0.0497731457736878
     },
     "rate_ratio": 38.76,
@@ -416,7 +416,7 @@
       "taxclass": "1",
       "market_value": 24989000,
       "assessed_value": 1499340,
-      "net_tax": 46425,
+      "net_tax": 46426,
       "effective_rate": 0.001857855568450118
     },
     "property_b": {
@@ -428,7 +428,7 @@
       "taxclass": "4",
       "market_value": 24863000,
       "assessed_value": 11188350,
-      "net_tax": 1191111,
+      "net_tax": 1191112,
       "effective_rate": 0.047907
     },
     "rate_ratio": 25.79,
@@ -445,7 +445,7 @@
       "taxclass": "1",
       "market_value": 4496000,
       "assessed_value": 269760,
-      "net_tax": 5407,
+      "net_tax": 5408,
       "effective_rate": 0.0012027529893238434
     },
     "property_b": {
@@ -457,7 +457,7 @@
       "taxclass": "4",
       "market_value": 4496000,
       "assessed_value": 2023200,
-      "net_tax": 215389,
+      "net_tax": 215390,
       "effective_rate": 0.047907
     },
     "rate_ratio": 39.83,
@@ -474,7 +474,7 @@
       "taxclass": "1",
       "market_value": 20234000,
       "assessed_value": 1214040,
-      "net_tax": 31552,
+      "net_tax": 31553,
       "effective_rate": 0.0015593910882672729
     },
     "property_b": {
@@ -486,7 +486,7 @@
       "taxclass": "2",
       "market_value": 20436000,
       "assessed_value": 9196200,
-      "net_tax": 948869,
+      "net_tax": 948870,
       "effective_rate": 0.04643127930123312
     },
     "rate_ratio": 29.78,
@@ -544,7 +544,7 @@
       "taxclass": "4",
       "market_value": 6489000,
       "assessed_value": 2920050,
-      "net_tax": 283291,
+      "net_tax": 283292,
       "effective_rate": 0.04365722967483433
     },
     "rate_ratio": 37.73,
@@ -561,7 +561,7 @@
       "taxclass": "1",
       "market_value": 14461000,
       "assessed_value": 867660,
-      "net_tax": 26789,
+      "net_tax": 26790,
       "effective_rate": 0.0018525514909065763
     },
     "property_b": {
@@ -619,7 +619,7 @@
       "taxclass": "1",
       "market_value": 4496000,
       "assessed_value": 269760,
-      "net_tax": 5407,
+      "net_tax": 5408,
       "effective_rate": 0.0012027529893238434
     },
     "property_b": {
@@ -631,7 +631,7 @@
       "taxclass": "4",
       "market_value": 4495000,
       "assessed_value": 2022750,
-      "net_tax": 215341,
+      "net_tax": 215342,
       "effective_rate": 0.047907
     },
     "rate_ratio": 39.83,
@@ -655,7 +655,7 @@
       "bbl": "2023271101",
       "address": "362 COURTLANDT AVENUE",
       "borough": "Bronx",
-      "neighborhood": "nan",
+      "neighborhood": "",
       "building_type": "condo",
       "taxclass": "4",
       "market_value": 11473000,
@@ -677,7 +677,7 @@
       "taxclass": "1",
       "market_value": 20981000,
       "assessed_value": 1258860,
-      "net_tax": 35765,
+      "net_tax": 35766,
       "effective_rate": 0.0017046618926647918
     },
     "property_b": {
@@ -718,7 +718,7 @@
       "taxclass": "2",
       "market_value": 5496000,
       "assessed_value": 2473200,
-      "net_tax": 276382,
+      "net_tax": 276383,
       "effective_rate": 0.05028800403930131
     },
     "rate_ratio": 67.54,
@@ -764,7 +764,7 @@
       "taxclass": "1",
       "market_value": 20234000,
       "assessed_value": 1214040,
-      "net_tax": 31552,
+      "net_tax": 31553,
       "effective_rate": 0.0015593910882672729
     },
     "property_b": {
@@ -776,7 +776,7 @@
       "taxclass": "2",
       "market_value": 20426000,
       "assessed_value": 9191700,
-      "net_tax": 1127545,
+      "net_tax": 1127546,
       "effective_rate": 0.055201499999999994
     },
     "rate_ratio": 35.4,
@@ -793,7 +793,7 @@
       "taxclass": "1",
       "market_value": 20981000,
       "assessed_value": 1258860,
-      "net_tax": 35765,
+      "net_tax": 35766,
       "effective_rate": 0.0017046618926647918
     },
     "property_b": {
@@ -822,7 +822,7 @@
       "taxclass": "1",
       "market_value": 20981000,
       "assessed_value": 1258860,
-      "net_tax": 35765,
+      "net_tax": 35766,
       "effective_rate": 0.0017046618926647918
     },
     "property_b": {
@@ -858,12 +858,12 @@
       "bbl": "1008581202",
       "address": "22 EAST 29TH STREET",
       "borough": "Manhattan",
-      "neighborhood": "nan",
+      "neighborhood": "",
       "building_type": "condo",
       "taxclass": "4",
       "market_value": 5991000,
       "assessed_value": 2695950,
-      "net_tax": 248931,
+      "net_tax": 248932,
       "effective_rate": 0.041550965948923387
     },
     "rate_ratio": 30.62,
@@ -880,7 +880,7 @@
       "taxclass": "1",
       "market_value": 1999000,
       "assessed_value": 119940,
-      "net_tax": 3790,
+      "net_tax": 3791,
       "effective_rate": 0.0018962353376688343
     },
     "property_b": {
@@ -892,7 +892,7 @@
       "taxclass": "2",
       "market_value": 1999000,
       "assessed_value": 899550,
-      "net_tax": 100720,
+      "net_tax": 100721,
       "effective_rate": 0.05038552121060531
     },
     "rate_ratio": 26.57,
@@ -950,7 +950,7 @@
       "taxclass": "2",
       "market_value": 6499000,
       "assessed_value": 2924550,
-      "net_tax": 327830,
+      "net_tax": 327831,
       "effective_rate": 0.05044324791506386
     },
     "rate_ratio": 43.6,
@@ -967,7 +967,7 @@
       "taxclass": "1",
       "market_value": 6487000,
       "assessed_value": 389220,
-      "net_tax": 7152,
+      "net_tax": 7153,
       "effective_rate": 0.0011026580129489749
     },
     "property_b": {
@@ -979,7 +979,7 @@
       "taxclass": "2",
       "market_value": 6499000,
       "assessed_value": 2924550,
-      "net_tax": 327830,
+      "net_tax": 327831,
       "effective_rate": 0.05044324791506386
     },
     "rate_ratio": 45.75,
@@ -1025,7 +1025,7 @@
       "taxclass": "1",
       "market_value": 14461000,
       "assessed_value": 867660,
-      "net_tax": 26789,
+      "net_tax": 26790,
       "effective_rate": 0.0018525514909065763
     },
     "property_b": {
@@ -1037,7 +1037,7 @@
       "taxclass": "2",
       "market_value": 14485000,
       "assessed_value": 6518250,
-      "net_tax": 798456,
+      "net_tax": 798457,
       "effective_rate": 0.05512299458750432
     },
     "rate_ratio": 29.76,
@@ -1054,7 +1054,7 @@
       "taxclass": "1",
       "market_value": 2999000,
       "assessed_value": 179940,
-      "net_tax": 4842,
+      "net_tax": 4843,
       "effective_rate": 0.0016148704834944981
     },
     "property_b": {
@@ -1066,7 +1066,7 @@
       "taxclass": "2",
       "market_value": 2998000,
       "assessed_value": 1349100,
-      "net_tax": 134443,
+      "net_tax": 134444,
       "effective_rate": 0.04484451854569713
     },
     "rate_ratio": 27.77,
@@ -1090,7 +1090,7 @@
       "bbl": "1013971587",
       "address": "140 EAST 63 STREET",
       "borough": "Manhattan",
-      "neighborhood": "nan",
+      "neighborhood": "",
       "building_type": "condo",
       "taxclass": "4",
       "market_value": 22451941,
@@ -1124,7 +1124,7 @@
       "taxclass": "4",
       "market_value": 6495000,
       "assessed_value": 2922750,
-      "net_tax": 311155,
+      "net_tax": 311156,
       "effective_rate": 0.047907000000000005
     },
     "rate_ratio": 41.41,
@@ -1165,7 +1165,7 @@
       "bbl": "1011151506",
       "address": "61 WEST 62 STREET",
       "borough": "Manhattan",
-      "neighborhood": "nan",
+      "neighborhood": "",
       "building_type": "condo",
       "taxclass": "2",
       "market_value": 84400000,
@@ -1182,7 +1182,7 @@
       "taxclass": "4",
       "market_value": 84738000,
       "assessed_value": 38132100,
-      "net_tax": 56626,
+      "net_tax": 56627,
       "effective_rate": 0.000668254716656045
     },
     "rate_ratio": 73.72,
@@ -1199,7 +1199,7 @@
       "taxclass": "1",
       "market_value": 8972000,
       "assessed_value": 538320,
-      "net_tax": 18153,
+      "net_tax": 18154,
       "effective_rate": 0.002023400907267053
     },
     "property_b": {
@@ -1298,7 +1298,7 @@
       "taxclass": "4",
       "market_value": 6489000,
       "assessed_value": 2920050,
-      "net_tax": 310868,
+      "net_tax": 310869,
       "effective_rate": 0.047907
     },
     "rate_ratio": 41.41,
@@ -1315,7 +1315,7 @@
       "taxclass": "1",
       "market_value": 20981000,
       "assessed_value": 1258860,
-      "net_tax": 35765,
+      "net_tax": 35766,
       "effective_rate": 0.0017046618926647918
     },
     "property_b": {
@@ -1327,7 +1327,7 @@
       "taxclass": "2",
       "market_value": 20938000,
       "assessed_value": 9422100,
-      "net_tax": 1061550,
+      "net_tax": 1061551,
       "effective_rate": 0.05069971371191136
     },
     "rate_ratio": 29.74,
@@ -1344,7 +1344,7 @@
       "taxclass": "2",
       "market_value": 84412000,
       "assessed_value": 37985400,
-      "net_tax": 4124877,
+      "net_tax": 4124878,
       "effective_rate": 0.04886601268066152
     },
     "property_b": {
@@ -1356,7 +1356,7 @@
       "taxclass": "4",
       "market_value": 84738000,
       "assessed_value": 38132100,
-      "net_tax": 56626,
+      "net_tax": 56627,
       "effective_rate": 0.000668254716656045
     },
     "rate_ratio": 73.12,
@@ -1414,7 +1414,7 @@
       "taxclass": "4",
       "market_value": 8466000,
       "assessed_value": 3809700,
-      "net_tax": 405580,
+      "net_tax": 405581,
       "effective_rate": 0.047907
     },
     "rate_ratio": 27.61,
@@ -1443,7 +1443,7 @@
       "taxclass": "2",
       "market_value": 6497000,
       "assessed_value": 2923650,
-      "net_tax": 350621,
+      "net_tax": 350622,
       "effective_rate": 0.053966681160535636
     },
     "rate_ratio": 46.64,
@@ -1460,7 +1460,7 @@
       "taxclass": "1",
       "market_value": 13871000,
       "assessed_value": 832260,
-      "net_tax": 19004,
+      "net_tax": 19005,
       "effective_rate": 0.0013701229637372936
     },
     "property_b": {

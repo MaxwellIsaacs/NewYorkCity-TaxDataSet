@@ -2,7 +2,12 @@
   "name": "nyc-civic-data",
   "license": "CC0-1.0",
   "lfs": {
-    "module3.sqlite": "Git LFS, 1,085,019 FY2026 parcels, run `git lfs pull`"
+    "module3.sqlite": {
+      "parcels": 1085019,
+      "bytes": 314134528,
+      "sha256": "c09e0ad93651b9b756018e7e85e50da104c3c5845003372916bbcbb3afe51288",
+      "note": "Git LFS, run `git lfs pull`. Labelled FY2026, but parcel values come from a mix of the FY2023 and FY2024 DOF rolls (see README, Known data caveats). Contains DOF's public owner column; `make public-db` writes an owner-free copy."
+    }
   },
   "datasets": [
     {
@@ -141,8 +146,8 @@
     {
       "path": "datasets/sales_benchmarks/borough_property_type_sales.csv",
       "domain": "sales_benchmarks",
-      "bytes": 1822,
-      "sha256": "370f82217c044b2384cb8145b5a3de84a87ede879842128c070b6b13e727ad94",
+      "bytes": 1500,
+      "sha256": "a60e3db476a6f5fdd377a32bd626610c1d5aa8b90da30db3e1f3a7c3b7831c81",
       "license": "CC0-1.0",
       "columns": [
         "borough",
@@ -156,13 +161,13 @@
         "median_year_built",
         "median_effective_rate"
       ],
-      "rows": 25
+      "rows": 20
     },
     {
       "path": "datasets/sales_benchmarks/nta_recent_sales_summary.csv",
       "domain": "sales_benchmarks",
-      "bytes": 55986,
-      "sha256": "31371688241462832ef23665a4ccef2b55bff78bffb6a4f38526f82b5fa3b4cc",
+      "bytes": 48785,
+      "sha256": "c0dfbcc7acb6a631663c23c4fa9a9adf06582a43b86784ff8e16dfbb4d02f2b1",
       "license": "CC0-1.0",
       "columns": [
         "borough",
@@ -177,7 +182,7 @@
         "median_year_built",
         "median_effective_rate"
       ],
-      "rows": 714
+      "rows": 623
     },
     {
       "path": "datasets/tax_and_budget/albany_drain.json",
@@ -199,8 +204,8 @@
     {
       "path": "datasets/tax_and_budget/borough_property_summary.csv",
       "domain": "tax_and_budget",
-      "bytes": 2882,
-      "sha256": "21407e8ea6b78fac3e36cb583ff8d57a45be09a7973755cd5eaae8cfcf303bea",
+      "bytes": 2424,
+      "sha256": "1f49d090a013ede5ecb1236d2e60c188d5d4bd00eafc9ca421c4c0577251d671",
       "license": "CC0-1.0",
       "columns": [
         "borough",
@@ -215,13 +220,13 @@
         "weighted_effective_rate",
         "median_effective_rate"
       ],
-      "rows": 30
+      "rows": 25
     },
     {
       "path": "datasets/tax_and_budget/condo_index.json",
       "domain": "tax_and_budget",
-      "bytes": 127687,
-      "sha256": "708ca053aeea86bde88608023a54ca5fafcb352db5d5c5c5215f1d4aeff514e6",
+      "bytes": 126608,
+      "sha256": "b1d2f810d62e1c31075290ab15152730019c648d48d9ace2eeed3f81db59adb3",
       "license": "CC0-1.0",
       "top_level": [
         "buildings",
@@ -234,16 +239,16 @@
     {
       "path": "datasets/tax_and_budget/lottery_pairs.json",
       "domain": "tax_and_budget",
-      "bytes": 38441,
-      "sha256": "82bc6816431c2067d4abd23366c652f92a94075b571966aa19ad3aae537aa4c9",
+      "bytes": 38429,
+      "sha256": "167f778c6dfa45ad3f6cd6e54dd854c0cfeed20aebe4ae579dc5b858f08e5587",
       "license": "CC0-1.0",
       "top_level": "array[51]"
     },
     {
       "path": "datasets/tax_and_budget/nta_tax_burden.csv",
       "domain": "tax_and_budget",
-      "bytes": 21157,
-      "sha256": "1ffd357f667913d5ef5ac2e6963d7590b3445c18b818b6052b6bde7c97a6794e",
+      "bytes": 21124,
+      "sha256": "1178d2e86d4cd829e03de17aec28fca9f006c23a1e5d0e8ff399891e59d82ade",
       "license": "CC0-1.0",
       "columns": [
         "nta2020",
@@ -272,8 +277,8 @@
     {
       "path": "datasets/tax_and_budget/tax_class_summary.csv",
       "domain": "tax_and_budget",
-      "bytes": 863,
-      "sha256": "3ac8a88eb6153c418ca13d1756d2366784a7b988e85606edc50a8497a8e0c34b",
+      "bytes": 864,
+      "sha256": "007b5691fafe5bee16cf3e06f791291dc156b4bd334c874fca523fbb8aa6f92b",
       "license": "CC0-1.0",
       "columns": [
         "taxclass",

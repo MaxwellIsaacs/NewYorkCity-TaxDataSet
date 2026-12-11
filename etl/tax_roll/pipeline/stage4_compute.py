@@ -182,35 +182,7 @@ def run(fiscal_year: str = config.FISCAL_YEAR):
         condos = pd.read_parquet(condo_path)
         logger.info(f"[compute] Loaded condo_buildings: {len(condos):,}")
 
-        # Need to compute actual_tax per building from core
-        # Group net_tax by condo_no
-        condo_col = "condo_no"
-        if condo_col in core.columns:
-            condo_tax = core[core[condo_col].fillna("").astype(str).str.strip().isin(
-                condos["condo_no"].astype(str)
-            )].groupby(condo_col).agg(
-                actual_tax=("net_tax", "sum"),
-            ).reset_index()
-            condo_tax[condo_col] = condo_tax[condo_col].astype(str)
-            condos["condo_no"] = condos["condo_no"].astype(str)
-            condos = condos.merge(condo_tax, on="condo_no", how="left")
-        else:
-            # Estimate from building-level data
-            condos["actual_tax"] = condos["total_taxable_assessed"] * tax_rates.get("2", 0)
-
-        citywide_avg = ref_rates["citywide_avg"]
-        condos["counterfactual_tax"] = condos["total_market_value"] * citywide_avg
-        condos["annual_subsidy"] = condos["counterfactual_tax"] - condos["actual_tax"].fillna(0)
-        condos["assessment_ratio"] = np.where(
-            condos["total_market_value"] > 0,
-            condos["total_assessed_value"] / condos["total_market_value"],
-            np.nan,
-        )
-        condos["per_unit_subsidy"] = np.where(
-            condos["total_units"] > 0,
-            condos["annual_subsidy"] / condos["total_units"],
-            np.nan,
-        )
+        condos = compute_condo_subsidy(condos, core, ref_rates, tax_rates)
 
         condo_out = INTERMEDIATE / "condo_buildings_computed.parquet"
         condos.to_parquet(condo_out, index=False, engine="pyarrow")
@@ -244,3 +216,40 @@ def run(fiscal_year: str = config.FISCAL_YEAR):
     logger.info(f"[compute] Wrote core_computed: {len(core):,} rows to {core_out}")
 
     logger.info("Stage 4 complete")
+
+
+def compute_condo_subsidy(condos: pd.DataFrame, core: pd.DataFrame, ref_rates: dict, tax_rates: dict) -> pd.DataFrame:
+    """Attach actual tax, citywide-rate counterfactual and subsidy gap to condo buildings.
+
+    Shared by run() and by rebuild_from_sqlite.py.
+    """
+    # Need to compute actual_tax per building from core
+    # Group net_tax by condo_no
+    condo_col = "condo_no"
+    if condo_col in core.columns:
+        condo_tax = core[core[condo_col].fillna("").astype(str).str.strip().isin(
+            condos["condo_no"].astype(str)
+        )].groupby(condo_col).agg(
+            actual_tax=("net_tax", "sum"),
+        ).reset_index()
+        condo_tax[condo_col] = condo_tax[condo_col].astype(str)
+        condos["condo_no"] = condos["condo_no"].astype(str)
+        condos = condos.merge(condo_tax, on="condo_no", how="left")
+    else:
+        # Estimate from building-level data
+        condos["actual_tax"] = condos["total_taxable_assessed"] * tax_rates.get("2", 0)
+
+    citywide_avg = ref_rates["citywide_avg"]
+    condos["counterfactual_tax"] = condos["total_market_value"] * citywide_avg
+    condos["annual_subsidy"] = condos["counterfactual_tax"] - condos["actual_tax"].fillna(0)
+    condos["assessment_ratio"] = np.where(
+        condos["total_market_value"] > 0,
+        condos["total_assessed_value"] / condos["total_market_value"],
+        np.nan,
+    )
+    condos["per_unit_subsidy"] = np.where(
+        condos["total_units"] > 0,
+        condos["annual_subsidy"] / condos["total_units"],
+        np.nan,
+    )
+    return condos

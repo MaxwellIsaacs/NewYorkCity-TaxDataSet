@@ -546,7 +546,7 @@ def generate_lottery_pairs_json():
                 "bbl": bbl,
                 "address": str(p.get("full_address", "")),
                 "borough": _borough_name(p.get("borough", 0)),
-                "neighborhood": str(p.get("nta2020", "")),
+                "neighborhood": "" if pd.isna(p.get("nta2020")) else str(p.get("nta2020")),
                 "building_type": str(p.get("property_type", "")),
                 "taxclass": str(p.get("taxclass", "")),
                 "market_value": int(p.get("cur_market_total", 0)),

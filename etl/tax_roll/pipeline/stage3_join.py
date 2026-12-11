@@ -338,6 +338,21 @@ def run(fiscal_year: str = config.FISCAL_YEAR):
     logger.info(f"[join] Wrote core_joined: {len(core):,} rows to {core_path}")
 
     # === Step 6: Condo Building Aggregation ===
+    condo_buildings = aggregate_condo_buildings(core, condo_unit_overrides)
+    if condo_buildings is not None:
+        condo_path = INTERMEDIATE / "condo_buildings.parquet"
+        condo_buildings.to_parquet(condo_path, index=False, engine="pyarrow")
+        logger.info(f"[join] Wrote condo_buildings: {len(condo_buildings):,} rows")
+
+    logger.info("Stage 3 complete")
+
+
+def aggregate_condo_buildings(core: pd.DataFrame, condo_unit_overrides: dict[str, int] | None = None):
+    """Group condo unit lots into whole-building rows keyed by condo_no.
+
+    Shared by run() and by rebuild_from_sqlite.py. Returns None when there is
+    no condo_no column or no condo lots.
+    """
     # Resolve condo_no from PVAD or PLUTO
     condo_col = "condo_no"
     if condo_col not in core.columns and "condo_no_pluto" in core.columns:
@@ -402,12 +417,10 @@ def run(fiscal_year: str = config.FISCAL_YEAR):
                     )
                     logger.info(f"[join] Joined {names['condo_no'].nunique()} building names")
 
-            condo_path = INTERMEDIATE / "condo_buildings.parquet"
-            condo_buildings.to_parquet(condo_path, index=False, engine="pyarrow")
-            logger.info(f"[join] Wrote condo_buildings: {len(condo_buildings):,} rows")
+            return condo_buildings
         else:
             logger.warning("[join] No condo properties found")
     else:
         logger.warning("[join] No condo_no column available")
 
-    logger.info("Stage 3 complete")
+    return None

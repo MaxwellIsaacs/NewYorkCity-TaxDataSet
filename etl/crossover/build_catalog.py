@@ -47,12 +47,40 @@ def entry(p: Path) -> dict:
     return e
 
 
+MODULE3 = ROOT / "module3.sqlite"
+# Row count of module3.sqlite `properties`. Every parcel-level rollup in
+# datasets/tax_and_budget/ must sum to this (tests/test_catalog_and_subsets.py).
+MODULE3_PARCELS = 1_085_019
+
+
+def module3_entry() -> dict:
+    """Describe the LFS parcel database from its pointer (or the hydrated file)."""
+    raw = MODULE3.read_bytes()[:1024] if MODULE3.exists() else b""
+    if raw.startswith(b"version https://git-lfs"):
+        fields = dict(line.split(" ", 1) for line in raw.decode().splitlines() if " " in line)
+        sha, size = fields["oid"].removeprefix("sha256:"), int(fields["size"])
+    else:
+        h = hashlib.sha256()
+        with open(MODULE3, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        sha, size = h.hexdigest(), MODULE3.stat().st_size
+    return {
+        "parcels": MODULE3_PARCELS,
+        "bytes": size,
+        "sha256": sha,
+        "note": "Git LFS, run `git lfs pull`. Labelled FY2026, but parcel values come from a mix of the "
+        "FY2023 and FY2024 DOF rolls (see README, Known data caveats). Contains DOF's public owner "
+        "column; `make public-db` writes an owner-free copy.",
+    }
+
+
 def main() -> None:
     files = sorted(q for q in DATA.rglob("*") if q.is_file() and q.suffix not in SKIP_SUFFIX and q.name not in SKIP_NAMES)
     cat = {
         "name": "nyc-civic-data",
         "license": LICENSE,
-        "lfs": {"module3.sqlite": "Git LFS, 1,085,019 FY2026 parcels, run `git lfs pull`"},
+        "lfs": {"module3.sqlite": module3_entry()},
         "datasets": [entry(p) for p in files],
     }
     OUT.write_text(json.dumps(cat, indent=2) + "\n")
