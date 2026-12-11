@@ -374,6 +374,10 @@ def run(fiscal_year: str = config.FISCAL_YEAR, force: bool = False):
                 logger.warning(f"[{source_name}] Unknown format '{fmt}', skipping download")
                 continue
         except Exception as e:
+            if source_cfg.get("optional"):
+                logger.warning(f"[{source_name}] Optional source unavailable, continuing: {e}")
+                validation_results[source_name] = ([f"Optional source not downloaded: {e}"], [])
+                continue
             logger.error(f"[{source_name}] Download failed: {e}")
             validation_results[source_name] = ([], [f"Download failed: {e}"])
             has_hard_failure = True

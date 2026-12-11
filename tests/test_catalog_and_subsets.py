@@ -4,7 +4,9 @@ import json
 import re
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parent.parent / "datasets"
+import os
+
+DATA = Path(os.environ.get("NYC_CIVIC_ROOT", Path(__file__).resolve().parent.parent)) / "datasets"
 CSVS = sorted(DATA.rglob("*.csv"))
 FORBIDDEN_COLS = {"owner", "owner_name", "ownername", "tenant", "complainant", "ssn", "email", "phone"}
 

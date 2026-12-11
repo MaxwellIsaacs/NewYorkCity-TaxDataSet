@@ -539,8 +539,16 @@ def clean_acs(fiscal_year: str) -> pd.DataFrame:
     """
     raw_path = config.RAW_DIR / "acs" / fiscal_year / "acs_combined.csv"
     if not raw_path.exists() and not raw_path.with_name(raw_path.name + ".gz").exists():
-        logger.warning(f"[acs] File not found: {raw_path}, skipping")
-        return pd.DataFrame()
+        pinned = config.MANUAL_DIR / "acs_tracts_2019_2023.csv"
+        if not pinned.exists():
+            logger.warning(f"[acs] File not found: {raw_path}, skipping")
+            return pd.DataFrame()
+        logger.warning(f"[acs] No download at {raw_path}; using the committed ACS 2019-2023 tract table {pinned.name}")
+        out = pd.read_csv(pinned, dtype={"geoid": str, "ct2020": str, "county": str})
+        out["nta2020"] = ""
+        logger.info(f"[acs] Output: {len(out):,} tracts (pinned)")
+        _write_parquet(out, "acs_tracts")
+        return out
 
     logger.info(f"[acs] Reading {raw_path}")
     df = pd.read_csv(raw_path, dtype=str, low_memory=False)

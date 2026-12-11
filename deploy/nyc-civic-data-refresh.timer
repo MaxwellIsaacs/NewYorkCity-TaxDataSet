@@ -1,0 +1,12 @@
+# DRAFT, not installed. Weekly, Sunday early morning, catch up after downtime.
+[Unit]
+Description=Weekly nyc-civic-data refresh
+
+[Timer]
+OnCalendar=Sun *-*-* 03:30:00
+RandomizedDelaySec=30min
+Persistent=true
+Unit=nyc-civic-data-refresh.service
+
+[Install]
+WantedBy=timers.target

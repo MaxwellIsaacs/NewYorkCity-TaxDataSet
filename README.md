@@ -112,11 +112,34 @@ str(parse_ny_citation("RPTL section 421-a(2)(b)"))  # 'NYS-RPTL §421-a(2)(b)'
 | --- | --- |
 | `make test` | Run the test suite |
 | `make tax-subsets` | Regenerate the tax and sales extracts and the stage 5 JSON from `module3.sqlite` (JSON step needs `pip install .[etl]`) |
+| `make refresh` | Check every upstream feed against `etl/refresh_state.json`, rebuild only what changed, validate against DOF, write a dated `dist/` bundle. `make refresh-dry` prints the plan. See Refreshing the data |
 | `make combined` | Build the combined tax + housing database from `module3.sqlite` and the housing `wml` table (`HOUSING_DB=path COMBINED_DB=path`) |
 | `make subsets` | Regenerate every CSV, including housing and crossover, from a combined database with the `wml` table (`NYC_COMBINED_SQLITE=path`) |
 | `make catalog` | Regenerate `site/catalog.json` |
 | `make tax-roll` | Run the five-stage FY2026 tax roll pipeline (needs `pip install .[etl]`) |
 | `make public-db` | Optional. Write `module3.public.sqlite`, the parcel database without the `owner` column |
+
+## Refreshing the data
+
+`make refresh` (script: `etl/refresh.py`) keeps the extracts current without a full rebuild every time.
+
+```bash
+export NYC_HOUSING_DB=/path/to/combined.sqlite      # the wml housing snapshot
+make refresh-dry                                    # feed check and plan, builds nothing
+make refresh PYTHON=/path/to/venv/bin/python        # needs pandas, pyarrow, geopandas (pip install .[etl])
+```
+
+1. **Freshness.** Socrata `rowsUpdatedAt` for `8y4t-faws`, `64uk-42ks`, `tesw-yqqr`, `kj4p-ruqc`, `rgyu-ii48`, `muvi-b6kx`, `y7az-s7wc`; Last-Modified/ETag for the five DOF rolling-sales workbooks (nyc.gov may refuse the HEAD request, then the feed is re-checked after 30 days); sha256 of the housing snapshot and of `etl/crossover/harassment_findings.csv`. Compared with the committed `etl/refresh_state.json`. Nothing changed: exit 0, nothing built. ACS tract demographics and NTA boundaries are pinned vintages, not feeds.
+2. **Only what changed.** A tax feed change re-downloads those feeds and runs `etl/tax_roll` stages 1 to 5, then the combined join, `build_subsets.py` and the catalog. A housing change runs only the join, the housing and crossover subsets and the catalog.
+3. **Validation, exit nonzero on failure** (state file untouched, so the next run retries): roll year matches `etl/dof_reference.json`; parcel count in 1.0M to 1.3M and within 3% of the last run; billable AV by class within 0.5% of DOF Table 4; net tax within 3% of DOF net levy billed; at least 85% of housing rows join to a parcel; the privacy and consistency tests pass against the bundle; no owner string appears in any per-parcel CSV.
+4. **Output.** `dist/nyc-civic-data-<date>/` with `datasets/`, `site/catalog.json`, `MANIFEST.json` and `SHA256SUMS`. The parcel database is built in the work directory and is not copied into the bundle or committed; the bundle holds its LFS pointer and the manifest records its sha256. Add `--publish` to copy datasets, catalog and pointer into this checkout (still uncommitted: upload the LFS object before pushing). Logs append to `dist/refresh.log`.
+5. **Idempotent.** A second run with unchanged feeds does nothing. `--force` rebuilds from existing downloads, `--force --redownload` starts from scratch.
+
+When the pipeline moves to a new fiscal year, update `etl/dof_reference.json` (DOF figures) and the README headline numbers; the refresh warns when the README numbers no longer match.
+
+**Housing facts.** The `wml` table behind the housing and crossover files lives in the rml Postgres on the homelab thinkpad. `etl/crossover/export_rml.py` reads it through `ssh max@100.104.96.109 '~/.local/bin/bx db "<sql>"'` (read-only SELECTs). The `harassment` export is cheap and committed. The `violations` export, which would replace the Aug 2026 snapshot with live counts, aggregates all of `hpd_violations` and `hpd_litigations` and is heavy; it is implemented but not part of the default refresh, and it does not reproduce the snapshot's BBL universe or the ACRIS mortgage columns. Until it is adopted, housing counts stay on the Aug 2026 snapshot supplied through `NYC_HOUSING_DB`.
+
+**Scheduling.** Draft systemd user units for the thinkpad (weekly, not installed or enabled) are in `deploy/`.
 
 ## Docs
 

@@ -7,18 +7,19 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("NYC_CIVIC_ROOT", REPO))  # datasets and catalog tree (a refresh bundle in CI)
 
 
 def test_versions_consistent():
-    cff = re.search(r'^version:\s*"([^"]+)"', (ROOT / "CITATION.cff").read_text(), re.M).group(1)
-    py = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
-    log = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(), re.M).group(1)
+    cff = re.search(r'^version:\s*"([^"]+)"', (REPO / "CITATION.cff").read_text(), re.M).group(1)
+    py = re.search(r'^version\s*=\s*"([^"]+)"', (REPO / "pyproject.toml").read_text(), re.M).group(1)
+    log = re.search(r"^## (\S+)", (REPO / "CHANGELOG.md").read_text(), re.M).group(1)
     assert cff == py == log
 
 
 def _db():
-    path = Path(os.environ.get("NYC_MODULE3_SQLITE", ROOT / "module3.sqlite"))
+    path = Path(os.environ.get("NYC_MODULE3_SQLITE", REPO / "module3.sqlite"))
     if not path.exists() or path.stat().st_size < 1024:
         pytest.skip("module3.sqlite not hydrated; set NYC_MODULE3_SQLITE")
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
@@ -35,7 +36,7 @@ def test_readme_headline_class_rates():
     assert round(rates["1"] * 100, 2) == 0.68
     assert round(rates["2"] * 100, 2) == 3.56
     assert round(rates["2"] / rates["1"], 1) == 5.3
-    readme = (ROOT / "README.md").read_text()
+    readme = (REPO / "README.md").read_text()
     assert "**0.68%**" in readme and "**3.56%**" in readme and "about **5.3**" in readme
 
 

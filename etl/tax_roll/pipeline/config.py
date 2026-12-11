@@ -252,6 +252,9 @@ SOURCES = {
         "key_completeness_threshold": 0.90,
     },
     "acs": {
+        # Optional: needs CENSUS_API_KEY. Without it stage 2 falls back to the
+        # committed ACS 2019-2023 tract table (data/manual/acs_tracts_2019_2023.csv).
+        "optional": True,
         "url": ACS_API_BASE.format(year=ACS_YEAR),
         "format": "api",
         "tables": ACS_TABLES,
@@ -263,6 +266,9 @@ SOURCES = {
         "key_completeness_threshold": 0.95,
     },
     "nta_boundaries": {
+        # Optional: no later stage reads the boundaries, and the upstream export URL
+        # currently answers 400. A failed download is a warning, not a stage 1 failure.
+        "optional": True,
         "url": NTA_BOUNDARIES_URL,
         "format": "geojson",
         "filename": "nta_boundaries.geojson",

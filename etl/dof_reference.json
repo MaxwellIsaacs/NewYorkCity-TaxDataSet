@@ -1,0 +1,21 @@
+{
+  "fiscal_year": "FY2026",
+  "source": "NYC Department of Finance, Annual Report on the NYC Property Tax, Fiscal Year 2026, Table 4 and Table 5",
+  "tax_levy_usd": 37976600000,
+  "net_levy_billed_usd": 36184200000,
+  "abatements_usd": 1692906092,
+  "billable_av_usd_by_class": {
+    "1": 26947400000,
+    "2": 119291900000,
+    "3": 28313900000,
+    "4": 133962300000
+  },
+  "checks": {
+    "net_levy_tolerance": 0.03,
+    "billable_av_tolerance": 0.005,
+    "parcel_count_range": [1000000, 1300000],
+    "parcel_count_max_drift_vs_last_run": 0.03,
+    "min_housing_match_share": 0.85
+  },
+  "note": "Update this file when etl/tax_roll/pipeline/config.py moves to a new fiscal year; etl/refresh.py refuses to validate a roll against a different year's figures."
+}

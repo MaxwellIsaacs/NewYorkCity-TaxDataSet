@@ -6,9 +6,11 @@ CSV files, top-level keys for JSON files. Deterministic output, no network.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
+import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,44 +65,73 @@ def entry(p: Path) -> dict:
 
 
 MODULE3 = ROOT / "module3.sqlite"
-# Row count of module3.sqlite `properties`. Every parcel-level rollup in
-# datasets/tax_and_budget/ must sum to this (tests/test_catalog_and_subsets.py).
+# Fallback row count of module3.sqlite `properties` when neither --db nor an
+# existing catalog says otherwise. Every parcel-level rollup in
+# datasets/tax_and_budget/ must sum to the catalog value (tests/test_catalog_and_subsets.py).
 MODULE3_PARCELS = 1_145_314
 
+NOTE = (
+    "Git LFS, run `git lfs pull`. FY2026 final assessment roll (8y4t-faws year 2026, "
+    "period 3) taxed at FY2026 class rates net of exemptions and abatements; billable AV equals "
+    "DOF's FY2026 Table 4 by class. Contains DOF's public owner column; `make public-db` writes "
+    "an owner-free copy."
+)
 
-def module3_entry() -> dict:
-    """Describe the LFS parcel database from its pointer (or the hydrated file)."""
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def pointer_text(sha: str, size: int) -> str:
+    return f"version https://git-lfs.github.com/spec/v1\noid sha256:{sha}\nsize {size}\n"
+
+
+def module3_entry(db: Path | None = None) -> dict:
+    """Describe the LFS parcel database from --db, its pointer, or the hydrated file."""
+    if db is not None:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        parcels = con.execute("SELECT COUNT(*) FROM properties").fetchone()[0]
+        con.close()
+        return {"parcels": parcels, "bytes": db.stat().st_size, "sha256": file_sha256(db), "note": NOTE}
     raw = MODULE3.read_bytes()[:1024] if MODULE3.exists() else b""
     if raw.startswith(b"version https://git-lfs"):
         fields = dict(line.split(" ", 1) for line in raw.decode().splitlines() if " " in line)
         sha, size = fields["oid"].removeprefix("sha256:"), int(fields["size"])
     else:
-        h = hashlib.sha256()
-        with open(MODULE3, "rb") as f:
-            for chunk in iter(lambda: f.read(1 << 20), b""):
-                h.update(chunk)
-        sha, size = h.hexdigest(), MODULE3.stat().st_size
-    return {
-        "parcels": MODULE3_PARCELS,
-        "bytes": size,
-        "sha256": sha,
-        "note": "Git LFS, run `git lfs pull`. FY2026 final assessment roll (8y4t-faws year 2026, "
-        "period 3) taxed at FY2026 class rates net of exemptions and abatements; billable AV equals "
-        "DOF's FY2026 Table 4 by class. Contains DOF's public owner column; `make public-db` writes "
-        "an owner-free copy.",
-    }
+        sha, size = file_sha256(MODULE3), MODULE3.stat().st_size
+    parcels = MODULE3_PARCELS
+    if OUT.exists():
+        parcels = json.loads(OUT.read_text()).get("lfs", {}).get("module3.sqlite", {}).get("parcels", parcels)
+    return {"parcels": parcels, "bytes": size, "sha256": sha, "note": NOTE}
 
 
 def main() -> None:
+    global ROOT, DATA, OUT, MODULE3
+    ap = argparse.ArgumentParser(description="Build site/catalog.json")
+    ap.add_argument("--root", type=Path, help="tree holding datasets/, site/ and the module3.sqlite pointer (default: repo)")
+    ap.add_argument("--db", type=Path, help="hydrated parcel DB to describe (parcel count, size, sha256)")
+    ap.add_argument("--write-pointer", action="store_true", help="with --db, write the LFS pointer to <root>/module3.sqlite")
+    args = ap.parse_args()
+    if args.root:
+        ROOT = args.root.resolve()
+        DATA, OUT, MODULE3 = ROOT / "datasets", ROOT / "site" / "catalog.json", ROOT / "module3.sqlite"
+    lfs = module3_entry(args.db.resolve() if args.db else None)
+    if args.db and args.write_pointer:
+        MODULE3.write_text(pointer_text(lfs["sha256"], lfs["bytes"]))
     files = sorted(q for q in DATA.rglob("*") if q.is_file() and q.suffix not in SKIP_SUFFIX and q.name not in SKIP_NAMES)
     cat = {
         "name": "nyc-civic-data",
         "license": LICENSE,
-        "lfs": {"module3.sqlite": module3_entry()},
+        "lfs": {"module3.sqlite": lfs},
         "datasets": [entry(p) for p in files],
     }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(cat, indent=2) + "\n")
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(files)} datasets")
+    print(f"wrote {OUT}: {len(files)} datasets")
 
 
 if __name__ == "__main__":
