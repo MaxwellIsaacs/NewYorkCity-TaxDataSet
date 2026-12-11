@@ -16,6 +16,10 @@ def test_taxclass_to_rate_key():
     assert _taxclass_to_rate_key("2c") == "2"
     assert _taxclass_to_rate_key("3") == "3"
     assert _taxclass_to_rate_key("4") == "4"
+    # Subclasses share their class rate
+    for sub in ("1a", "1b", "1c", "1d"):
+        assert _taxclass_to_rate_key(sub) == "1"
+    assert _taxclass_to_rate_key("4a") == "4"
 
 
 def test_taxclass_to_rate_key_whitespace():
@@ -62,7 +66,9 @@ def test_reference_rates_are_plausible():
     import json
     from pathlib import Path
 
-    rates_path = Path(__file__).parent.parent / "data" / "intermediate" / "reference_rates.json"
+    from pipeline import config
+
+    rates_path = config.INTERMEDIATE_DIR / "reference_rates.json"
     if not rates_path.exists():
         pytest.skip("reference_rates.json not found (run Stage 4 first)")
 
@@ -96,3 +102,18 @@ def test_renter_passthrough_only_class2():
     units = 50
     renter_mask = (rate_key == "2") and (units > 0)
     assert renter_mask is True
+
+
+def test_property_type_coops_vs_rentals():
+    """DOF building classes: C6/C8/CC/D0/D4/DC/R9 are co-ops; other C*/D* are rentals."""
+    from pipeline.stage3_join import _property_type
+
+    for bc in ("C6", "C8", "CC", "D0", "D4", "DC", "R9"):
+        assert _property_type(bc, "") == "coop", bc
+    for bc in ("C0", "C1", "C2", "C3", "C4", "C5", "C7", "C9", "CB", "D1", "D2", "D3",
+               "D5", "D6", "D7", "D8", "D9", "DB", "RR"):
+        assert _property_type(bc, "") == "rental", bc
+    assert _property_type("R4", "1234") == "condo"
+    assert _property_type("R9", "1234") == "coop"
+    assert _property_type("CM", "") == "commercial"
+    assert _property_type("A1", "") == "1-3_family"

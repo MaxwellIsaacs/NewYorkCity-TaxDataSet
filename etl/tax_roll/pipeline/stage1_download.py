@@ -20,6 +20,17 @@ from .validators import ValidationError, validate_source, write_validation_repor
 
 logger = logging.getLogger("whopaystaxes.stage1")
 
+# nyc.gov answers 403 to the default python-requests User-Agent.
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; nyc-civic-data-etl)"}
+
+
+def _existing(dest: Path) -> Path | None:
+    """The downloaded file, or its gzipped copy, if present and non-empty."""
+    for p in (dest, dest.with_name(dest.name + ".gz")):
+        if p.exists() and p.stat().st_size > 0:
+            return p
+    return None
+
 
 def _download_to_file(url: str, dest: Path, timeout: int = 60) -> Path:
     """
@@ -33,7 +44,7 @@ def _download_to_file(url: str, dest: Path, timeout: int = 60) -> Path:
     for attempt in range(2):
         try:
             logger.info(f"Downloading {url}" + (" (retry)" if attempt else ""))
-            resp = requests.get(url, timeout=timeout, stream=True)
+            resp = requests.get(url, timeout=timeout, stream=True, headers=HEADERS)
             resp.raise_for_status()
             total_size = int(resp.headers.get("content-length", 0))
             downloaded = 0
@@ -72,7 +83,7 @@ def _download_to_bytes(url: str, timeout: int = 120) -> bytes:
     for attempt in range(2):
         try:
             logger.info(f"Downloading {url}" + (" (retry)" if attempt else ""))
-            resp = requests.get(url, timeout=timeout)
+            resp = requests.get(url, timeout=timeout, headers=HEADERS)
             resp.raise_for_status()
             logger.info(f"Downloaded {len(resp.content) / 1e6:.1f} MB from {url}")
             return resp.content
@@ -89,9 +100,9 @@ def _download_csv(source_name: str, source_cfg: dict, dest_dir: Path, force: boo
     """Download a single CSV file from Socrata or similar."""
     filename = source_cfg.get("filename", f"{source_name}.csv")
     dest = dest_dir / filename
-    if dest.exists() and dest.stat().st_size > 0 and not force:
-        logger.info(f"[{source_name}] Already exists ({dest.stat().st_size / 1e6:.1f} MB), skipping: {dest}")
-        return dest
+    if (found := _existing(dest)) and not force:
+        logger.info(f"[{source_name}] Already exists ({found.stat().st_size / 1e6:.1f} MB), skipping: {found}")
+        return found
     return _download_to_file(source_cfg["url"], dest)
 
 
@@ -107,9 +118,9 @@ def _download_socrata_paged(source_name: str, source_cfg: dict, dest_dir: Path, 
 
     filename = source_cfg.get("filename", f"{source_name}.csv")
     dest = dest_dir / filename
-    if dest.exists() and dest.stat().st_size > 0 and not force:
-        logger.info(f"[{source_name}] Already exists ({dest.stat().st_size / 1e6:.1f} MB), skipping: {dest}")
-        return dest
+    if (found := _existing(dest)) and not force:
+        logger.info(f"[{source_name}] Already exists ({found.stat().st_size / 1e6:.1f} MB), skipping: {found}")
+        return found
 
     page_size = config.SOCRATA_BULK_LIMIT
     select = ",".join(source_cfg["select"])
@@ -128,7 +139,7 @@ def _download_socrata_paged(source_name: str, source_cfg: dict, dest_dir: Path, 
             }
             for attempt in range(4):
                 try:
-                    resp = requests.get(source_cfg["url"], params=params, timeout=600)
+                    resp = requests.get(source_cfg["url"], params=params, timeout=600, headers=HEADERS)
                     resp.raise_for_status()
                     break
                 except requests.RequestException as e:
@@ -158,9 +169,9 @@ def _download_csv_zip(source_name: str, source_cfg: dict, dest_dir: Path, force:
     dest = dest_dir / filename
     zip_dest = dest_dir / f"{source_name}.zip"
 
-    if dest.exists() and dest.stat().st_size > 0 and not force:
-        logger.info(f"[{source_name}] Already exists ({dest.stat().st_size / 1e6:.1f} MB), skipping: {dest}")
-        return dest
+    if (found := _existing(dest)) and not force:
+        logger.info(f"[{source_name}] Already exists ({found.stat().st_size / 1e6:.1f} MB), skipping: {found}")
+        return found
 
     _download_to_file(source_cfg["url"], zip_dest)
 
@@ -300,7 +311,7 @@ def _load_for_validation(source_name: str, source_cfg: dict, dest_dir: Path):
     fmt = source_cfg["format"]
 
     if fmt in ("csv", "socrata_paged"):
-        path = dest_dir / source_cfg.get("filename", f"{source_name}.csv")
+        path = _existing(dest_dir / source_cfg.get("filename", f"{source_name}.csv"))
         return pd.read_csv(path, dtype=str, low_memory=False)
 
     elif fmt == "csv_zip":

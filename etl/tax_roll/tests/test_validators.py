@@ -7,12 +7,9 @@ from pipeline.validators import validate_source
 def test_case_insensitive_column_match():
     """Validator should match columns regardless of case."""
     # PVAD has UPPERCASE columns but config expects lowercase
-    df = pd.DataFrame({
-        "PARID": ["1000010001"],
-        "CURTAXCLASS": ["1"],
-        "CURACTTOT": ["100000"],
-        "CURMKTTOT": ["500000"],
-    })
+    from pipeline import config
+
+    df = pd.DataFrame({c.upper(): ["1"] for c in config.SOURCES["pvad"]["expected_columns"]})
     warnings, errors = validate_source("pvad", df)
     # Should not have missing column errors
     col_errors = [e for e in errors if "Missing expected columns" in e]

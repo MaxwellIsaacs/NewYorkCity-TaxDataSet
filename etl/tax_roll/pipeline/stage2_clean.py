@@ -7,6 +7,7 @@ and writes Parquet files to data/intermediate/.
 
 from __future__ import annotations
 
+import json
 import logging
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -20,7 +21,9 @@ logger = logging.getLogger("whopaystaxes.stage2")
 
 
 def _read_csv(path: Path, **kwargs) -> pd.DataFrame:
-    """Read CSV and lowercase all column names for consistency."""
+    """Read CSV (or its .gz copy) and lowercase all column names for consistency."""
+    if not path.exists() and path.with_name(path.name + ".gz").exists():
+        path = path.with_name(path.name + ".gz")
     df = pd.read_csv(path, dtype=str, low_memory=False, **kwargs)
     df.columns = [c.lower().strip() for c in df.columns]
     return df
@@ -54,53 +57,64 @@ def clean_pvad(fiscal_year: str) -> pd.DataFrame:
     initial_count = len(df)
     logger.info(f"[pvad] Raw rows: {initial_count:,}")
 
-    # Filter to a SINGLE assessment roll (YEAR, PERIOD). The raw extract mixes
-    # multiple roll years (2023-2027 observed); deduping across them keeps an
-    # arbitrary vintage per BBL and silently blends assessment years under one
-    # fiscal-year label. Pin the roll in config.PVAD_ROLL, or the most complete
-    # roll is auto-selected with a loud warning.
-    if "year" in df.columns and "period" in df.columns:
-        year_s = df["year"].astype(str).str.strip()
-        period_s = df["period"].astype(str).str.strip()
-        counts = df.groupby([year_s, period_s]).size().sort_values(ascending=False)
-        logger.info(f"[pvad] Roll (year, period) row counts:\n{counts.to_string()}")
-        roll = getattr(config, "PVAD_ROLL", None)
-        if roll is None:
-            roll = counts.index[0]
-            logger.warning(
-                f"[pvad] config.PVAD_ROLL not pinned — auto-selected most complete "
-                f"roll (year={roll[0]}, period={roll[1]}). VERIFY this matches the "
-                f"fiscal year being published before publishing anything."
-            )
-        mask = (year_s == str(roll[0])) & (period_s == str(roll[1]))
-        df = df[mask]
-        logger.info(f"[pvad] Filtered to roll {roll}: {len(df):,} rows")
-        if len(df) < 900_000:
-            raise ValueError(
-                f"PVAD roll {roll} has only {len(df):,} rows — not a complete "
-                f"citywide roll. Pick a different roll or re-download."
-            )
+    # Exactly one assessment roll (YEAR, PERIOD), pinned in config. Stage 1
+    # downloads only that slice; anything else in the file is a hard error,
+    # never something to filter around (mixing rolls silently blended FY2023
+    # values into an "FY2026" database before).
+    year, period = config.PVAD_YEAR, config.PVAD_PERIOD
+    year_s = df["year"].astype(str).str.strip()
+    period_s = df["period"].astype(str).str.strip()
+    counts = df.groupby([year_s, period_s]).size()
+    logger.info(f"[pvad] Raw (year, period) row counts:\n{counts.to_string()}")
+    off_roll = ~((year_s == year) & (period_s == period))
+    if off_roll.any():
+        raise ValueError(
+            f"PVAD file has {off_roll.sum():,} rows outside roll year={year} period={period}: "
+            f"{counts.to_dict()}"
+        )
+    if len(df) < 900_000:
+        raise ValueError(
+            f"PVAD roll ({year}, {period}) has only {len(df):,} rows; not a complete citywide roll."
+        )
+
+    # Values: FIN* (as published on the final roll) or CUR* (most current).
+    # Report how far the two sets have drifted.
+    pre = config.PVAD_VALUE_PREFIX
+    other = "cur" if pre == "fin" else "fin"
+    drift = {}
+    for f in config.PVAD_VALUE_FIELDS:
+        a, b = f"{pre}{f}", f"{other}{f}"
+        if a in df.columns and b in df.columns:
+            if f == "taxclass":
+                diff = df[a].fillna("").str.strip().str.lower() != df[b].fillna("").str.strip().str.lower()
+            else:
+                diff = _to_numeric(df[a]) != _to_numeric(df[b])
+            drift[f] = int(diff.sum())
+    logger.info(f"[pvad] Reading {pre.upper()}* values; rows where {pre.upper()}* != {other.upper()}*: {drift}")
+    (config.INTERMEDIATE_DIR).mkdir(parents=True, exist_ok=True)
+    (config.INTERMEDIATE_DIR / "pvad_roll_check.json").write_text(json.dumps({
+        "year": year, "period": period, "value_prefix": pre, "rows": len(df),
+        f"rows_{pre}_ne_{other}": drift,
+    }, indent=2) + "\n")
+    df = df.rename(columns={f"{pre}{f}": f"v_{f}" for f in config.PVAD_VALUE_FIELDS})
 
     # Drop rows where taxclass is null
-    df = df.dropna(subset=["curtaxclass"])
+    df = df.dropna(subset=["v_taxclass"])
     logger.info(f"[pvad] After dropping null taxclass: {len(df):,} (dropped {initial_count - len(df):,})")
 
-    # Normalize taxclass to lowercase
-    df["curtaxclass"] = df["curtaxclass"].str.strip().str.lower()
-
-    # Keep only valid tax classes
-    valid_classes = {"1", "2", "2a", "2b", "2c", "3", "4"}
-    mask = df["curtaxclass"].isin(valid_classes)
+    # Normalize taxclass to lowercase. Subclasses (1A-1D, 2A-2C, 4A) are kept;
+    # they are taxed at their class rate.
+    df["v_taxclass"] = df["v_taxclass"].str.strip().str.lower()
+    valid_classes = {"1", "1a", "1b", "1c", "1d", "2", "2a", "2b", "2c", "3", "4", "4a"}
+    mask = df["v_taxclass"].isin(valid_classes)
     dropped_class = (~mask).sum()
+    if dropped_class:
+        logger.warning(f"[pvad] Unknown tax classes: {df.loc[~mask, 'v_taxclass'].value_counts().to_dict()}")
     df = df[mask]
     logger.info(f"[pvad] After filtering to valid tax classes: {len(df):,} (dropped {dropped_class:,})")
 
-    # Drop rows where market total is 0 or null
-    df["curmkttot"] = _to_numeric(df["curmkttot"], default=0)
-    mask = df["curmkttot"] > 0
-    dropped_mv = (~mask).sum()
-    df = df[mask]
-    logger.info(f"[pvad] After dropping zero/null market value: {len(df):,} (dropped {dropped_mv:,})")
+    for col in ["v_mkttot", "v_acttot", "v_actextot", "v_txbtot", "v_txbextot"]:
+        df[col] = _to_numeric(df[col], default=0)
 
     # Normalize BBL from PARID (which is the BBLE field)
     df["bbl"] = df["parid"].apply(lambda x: normalize_bble(str(x)[:10]))
@@ -120,7 +134,7 @@ def clean_pvad(fiscal_year: str) -> pd.DataFrame:
     df["full_address"] = df.apply(_make_address, axis=1)
 
     # Convert numeric columns
-    for col in ["curacttot", "curtxbtot", "curactextot", "gross_sqft", "land_area"]:
+    for col in ["gross_sqft", "land_area"]:
         if col in df.columns:
             df[col] = _to_numeric(df[col], default=0)
 
@@ -131,11 +145,12 @@ def clean_pvad(fiscal_year: str) -> pd.DataFrame:
     # Build output
     out = pd.DataFrame({
         "bbl": df["bbl"],
-        "taxclass": df["curtaxclass"],
-        "cur_actual_assessed": df["curacttot"],
-        "cur_taxable_assessed": df["curtxbtot"],
-        "cur_market_total": df["curmkttot"],
-        "cur_exempt_total": df.get("curactextot", 0),
+        "taxclass": df["v_taxclass"],
+        "cur_actual_assessed": df["v_acttot"],
+        "cur_taxable_assessed": df["v_txbtot"],
+        "cur_taxable_exempt": df["v_txbextot"],
+        "cur_market_total": df["v_mkttot"],
+        "cur_exempt_total": df["v_actextot"],
         "owner": df.get("owner", "").fillna(""),
         "bldg_class": df.get("bldg_class", "").fillna(""),
         "full_address": df["full_address"],
@@ -151,11 +166,52 @@ def clean_pvad(fiscal_year: str) -> pd.DataFrame:
         "condo_no": df.get("condo_number", "").fillna(""),
     })
 
-    # Deduplicate: keep first occurrence of each BBL
-    # PVAD can have multiple records per BBL (different periods/roll sections)
-    before_dedup = len(out)
-    out = out.drop_duplicates(subset=["bbl"], keep="first")
-    logger.info(f"[pvad] After dedup: {len(out):,} (dropped {before_dedup - len(out):,} dupes)")
+    # One row per BBL. A tax lot can carry several assessment records: the
+    # base lot (RECTYPE 1, no easement), easement records (A, E, F, ...) and
+    # REUC sub-idents (RECTYPE 3, utility equipment). Each record is taxed
+    # at its own class rate, and their values add up to DOF's roll totals, so
+    # keeping only one record per lot drops ~$9.9B of billable AV. Sum the
+    # values, keep billable AV per rate class (stage 4 taxes each at its own
+    # rate) and take descriptive fields from the base record.
+    out["is_base"] = (df["rectype"].astype(str).str.strip() == "1") & (
+        df["easement"].fillna("").astype(str).str.strip() == ""
+    )
+    out["_bav"] = (out["cur_taxable_assessed"] - out["cur_taxable_exempt"]).clip(lower=0)
+    out["_rk"] = out["taxclass"].str[:1]
+    for k in ("1", "2", "3", "4"):
+        out[f"bav_class{k}"] = out["_bav"].where(out["_rk"] == k, 0.0)
+    value_cols = ["cur_actual_assessed", "cur_taxable_assessed", "cur_taxable_exempt",
+                  "cur_market_total", "cur_exempt_total",
+                  "bav_class1", "bav_class2", "bav_class3", "bav_class4"]
+    n_records = len(out)
+    sums = out.groupby("bbl", sort=False)[value_cols].sum()
+    # Label each lot with the class of its largest billable record; the base
+    # record's class when nothing on the lot is billable.
+    by_bav = out.sort_values(["bbl", "_bav", "is_base"], ascending=[True, False, False])
+    label = by_bav.drop_duplicates("bbl").set_index("bbl")
+    label_class = label["taxclass"].where(label["_bav"] > 0)
+    rep = out.sort_values(["bbl", "is_base"], ascending=[True, False]).drop_duplicates("bbl").set_index("bbl")
+    rep_class = rep["taxclass"]
+    attrs = rep.drop(columns=value_cols + ["taxclass", "is_base", "_bav", "_rk"])
+    out = attrs.join(sums)
+    out["taxclass"] = label_class.reindex(out.index).fillna(rep_class)
+    out = out.reset_index()
+    logger.info(
+        f"[pvad] Collapsed {n_records:,} assessment records to {len(out):,} tax lots "
+        f"({n_records - len(out):,} easement/REUC records summed into their lot)"
+    )
+
+    # Drop lots with no market value and nothing billable (placeholders such
+    # as condo billing lots carry no value on the roll).
+    empty = (out["cur_market_total"] <= 0) & (out[[f"bav_class{k}" for k in "1234"]].sum(axis=1) <= 0)
+    out = out[~empty]
+    logger.info(f"[pvad] Dropped {empty.sum():,} lots with zero market value and zero billable AV")
+
+    bav = {k: out[f"bav_class{k}"].sum() / 1e6 for k in "1234"}
+    logger.info(
+        "[pvad] Taxable billable AV by class ($M; DOF FY2026 Table 4: 26,947.4 / 119,291.9 / "
+        "28,313.9 / 133,962.3): " + ", ".join(f"{k}: {v:,.1f}" for k, v in bav.items())
+    )
 
     _write_parquet(out, "pvad_clean")
     return out
@@ -384,25 +440,18 @@ def clean_abatements(fiscal_year: str) -> pd.DataFrame:
     initial_count = len(df)
     logger.info(f"[abatements] Raw rows: {initial_count:,}")
 
-    # Filter to the most recent extract date (largest by count among recent dates)
-    if "extractdt" in df.columns:
-        extract_counts = df["extractdt"].value_counts()
-        logger.info(f"[abatements] EXTRACTDT distribution (top 5):\n{extract_counts.head(5)}")
-        # Parse dates and find the most recent
-        dates = df["extractdt"].dropna().unique()
-        # Try to find dates from 2026 first, then 2025
-        recent_2026 = [d for d in dates if "2026" in str(d)]
-        recent_2025 = [d for d in dates if "2025" in str(d)]
-        recent = recent_2026 or recent_2025
-        if recent:
-            target = sorted(recent, reverse=True)[0]  # Most recent date string
-            df = df[df["extractdt"] == target]
-            logger.info(f"[abatements] Filtered to extractdt={target}: {len(df):,}")
-        else:
-            # Fallback: use the date with the most records
-            target = extract_counts.index[0]
-            df = df[df["extractdt"] == target]
-            logger.info(f"[abatements] Filtered to most common extractdt={target}: {len(df):,}")
+    # One fiscal-year snapshot, pinned in config (TAXYR = fiscal year).
+    taxyr = df["taxyr"].astype(str).str.strip()
+    period = df["period"].astype(str).str.strip()
+    counts = df.groupby([taxyr, period]).size()
+    logger.info(f"[abatements] (taxyr, period) row counts:\n{counts.to_string()}")
+    keep = (taxyr == config.ABATEMENT_TAXYR) & (period == config.ABATEMENT_PERIOD)
+    df = df[keep]
+    logger.info(
+        f"[abatements] Kept taxyr={config.ABATEMENT_TAXYR} period={config.ABATEMENT_PERIOD}: {len(df):,} rows"
+    )
+    if len(df) == 0:
+        raise ValueError("No abatement rows for the configured fiscal year and period")
 
     # Normalize BBL from PARID
     df["bbl"] = df["parid"].apply(lambda x: normalize_bble(str(x)[:10]))
@@ -456,26 +505,20 @@ def clean_exemptions(fiscal_year: str) -> pd.DataFrame:
     initial_count = len(df)
     logger.info(f"[exemptions] Raw rows: {initial_count:,}")
 
-    # The dataset contains historical snapshots across multiple EXTRACTDTs.
-    # Keep only the most recent record for each (PARID, EXMP_CODE) pair
-    # to avoid double-counting exemptions.
-    if "extractdt" in df.columns:
-        extract_counts = df["extractdt"].value_counts()
-        logger.info(f"[exemptions] EXTRACTDT distribution (top 5):\n{extract_counts.head(5)}")
-
-        # Sort by EXTRACTDT descending and deduplicate
-        df = df.sort_values("extractdt", ascending=False)
-        id_cols = ["parid"]
-        if "exmp_code" in df.columns:
-            id_cols.append("exmp_code")
-        df = df.drop_duplicates(subset=id_cols, keep="first")
-        logger.info(f"[exemptions] After keeping latest per (parid, exmp_code): {len(df):,}")
+    # Keep only the configured roll (same YEAR/PERIOD as PVAD).
+    keep = (df["year"].astype(str).str.strip() == config.PVAD_YEAR) & (
+        df["period"].astype(str).str.strip() == config.PVAD_PERIOD
+    )
+    df = df[keep]
+    logger.info(f"[exemptions] Kept roll {config.PVAD_ROLL}: {len(df):,} rows")
 
     # Normalize BBL from PARID
     df["bbl"] = df["parid"].apply(lambda x: normalize_bble(str(x)[:10]))
 
     # Parse exemption amount (current exemption total)
-    df["exempt_amount"] = _to_numeric(df.get("curexmptot", pd.Series(dtype=str)), default=0)
+    df["exempt_amount"] = _to_numeric(
+        df.get(f"{config.PVAD_VALUE_PREFIX}exmptot", pd.Series(dtype=str)), default=0
+    )
 
     # Aggregate per BBL
     grouped = df.groupby("bbl").agg(

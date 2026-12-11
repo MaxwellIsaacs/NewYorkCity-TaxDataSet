@@ -48,13 +48,10 @@ BOROUGH_NAMES: dict[int, str] = {
 }
 
 TAXCLASS_ORDER: dict[str, int] = {
-    "1": 1,
-    "2": 2,
-    "2a": 3,
-    "2b": 4,
-    "2c": 5,
-    "3": 6,
-    "4": 7,
+    tc: i
+    for i, tc in enumerate(
+        ["1", "1a", "1b", "1c", "1d", "2", "2a", "2b", "2c", "3", "4", "4a"], start=1
+    )
 }
 
 OPEN_BC_BIN_ORDER: list[str] = ["0", "1-4", "5-9", "10-19", "20-49", "50+"]
@@ -308,7 +305,7 @@ def build_tax_and_sales_tables(
                 s_nta[1] += 1
                 s_nta[2] += ab
             if er is not None and mv > 0:
-                if tc == "1":
+                if tc.startswith("1"):
                     nta_c1_rates[nta].append(er)
                 elif tc.startswith("2"):
                     nta_c2_rates[nta].append(er)

@@ -86,11 +86,19 @@ ACRIS_SALES_BOROUGH_FILES = {
     "statenisland": "rollingsales_statenisland.xlsx",
 }
 
-# DOF Property Abatement Detail (updated Feb 2026)
+# DOF Property Abatement Detail. One snapshot per (TAXYR, PERIOD) quarter;
+# TAXYR is the fiscal year. Pin the fiscal year of the roll and its last
+# quarterly snapshot (4Q, extract 2026-02-20 for FY2026). The newest extract
+# in the dataset is already FY2027, so "latest extract" is the wrong rule.
 ABATEMENT_DETAIL_DATASET_ID = "rgyu-ii48"
+ABATEMENT_TAXYR = PVAD_YEAR
+ABATEMENT_PERIOD = "4Q"
 ABATEMENT_DETAIL_URL = SOCRATA_API.format(dataset_id=ABATEMENT_DETAIL_DATASET_ID)
 
-# DOF Property Exemption Detail (updated Jan 2026)
+# DOF Property Exemption Detail. Same (YEAR, PERIOD) keys as PVAD; only the
+# configured roll is downloaded. Informational only (exemption codes): stage 4
+# takes the taxable exemption from PVAD TXBEXTOT, which also covers STAR and
+# the residential exemptions this dataset omits.
 EXEMPTION_DETAIL_DATASET_ID = "muvi-b6kx"
 EXEMPTION_DETAIL_URL = SOCRATA_API.format(dataset_id=EXEMPTION_DETAIL_DATASET_ID)
 
@@ -149,9 +157,11 @@ SOURCES = {
         "filename": "pluto.csv",
         "expected_columns": [
             # NYC Open Data bulk CSV uses mixed case; validator is case-insensitive
+            # (2026 export: no ZipCode/CD/CT2020/NTA2020/CB2020; stage 2 reads
+            # postcode, "community board", bct2020 and bctcb2020 instead)
             "BBL", "UnitsRes", "UnitsTotal", "ResArea", "ComArea", "BldgArea",
             "Latitude", "Longitude", "YearBuilt", "CondoNo", "BldgClass",
-            "Address", "ZipCode", "Borough", "CD", "CT2020", "NTA2020", "CB2020",
+            "Address", "PostCode", "Borough", "BCT2020", "BCTCB2020",
         ],
         "numeric_columns": ["UnitsRes", "UnitsTotal", "ResArea", "Latitude", "Longitude"],
         "min_rows": 750_000,
@@ -199,11 +209,14 @@ SOURCES = {
         "key_completeness_threshold": 0.95,
     },
     "abatement_detail": {
-        "url": SOCRATA_BASE.format(dataset_id=ABATEMENT_DETAIL_DATASET_ID),
-        "format": "csv",
+        "url": ABATEMENT_DETAIL_URL,
+        "format": "socrata_paged",
+        "where": f"taxyr='{ABATEMENT_TAXYR}' AND period='{ABATEMENT_PERIOD}'",
+        "select": ["parid", "condoid", "coopid", "taxyr", "period", "tccode", "tcsubcode",
+                   "appstat", "appliedabt", "extractdt"],
         "filename": "abatement_detail.csv",
         "expected_columns": [
-            "parid", "tccode", "appliedabt",
+            "parid", "taxyr", "period", "tccode", "appliedabt",
         ],
         "numeric_columns": ["appliedabt"],
         "min_rows": 50_000,
@@ -212,8 +225,11 @@ SOURCES = {
         "key_completeness_threshold": 0.95,
     },
     "exemption_detail": {
-        "url": SOCRATA_BASE.format(dataset_id=EXEMPTION_DETAIL_DATASET_ID),
-        "format": "csv",
+        "url": EXEMPTION_DETAIL_URL,
+        "format": "socrata_paged",
+        "where": PVAD_WHERE,
+        "select": ["parid", "year", "period", "exmp_code", "curexmptot", "finexmptot",
+                   "finexmptxbl", "extractdt"],
         "filename": "exemption_detail.csv",
         "expected_columns": [
             "parid", "exmp_code", "curexmptot",
@@ -305,14 +321,4 @@ TAXCLASS_TO_RATE_KEY = {
     "4": "4",
 }
 
-# --- Building Class to Property Type ---
-PROPERTY_TYPE_MAP = {
-    "1-3_family": ["A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9",
-                    "B1", "B2", "B3", "S0", "S1", "S2", "S3", "S4", "S5", "S9"],
-    "condo": ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9",
-              "RR"],
-    "rental": ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9",
-               "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"],
-    "utility": ["U0", "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9"],
-}
-# Class 4 commercial covers everything else not mapped above
+# Building class -> property_type lives in stage3_join._property_type.

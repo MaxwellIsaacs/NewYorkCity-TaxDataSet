@@ -67,7 +67,6 @@ def generate_sqlite():
         db_path.unlink()
 
     conn = sqlite3.connect(str(db_path))
-    conn.execute("PRAGMA journal_mode=WAL")
 
     # Properties table
     conn.execute("""
@@ -232,6 +231,9 @@ def generate_sqlite():
         ).fetchone()[0],
         "census_tracts": conn.execute("SELECT COUNT(*) FROM census_tracts").fetchone()[0],
     }
+    # Publish as one self-contained file (no -wal/-shm sidecars).
+    conn.execute("PRAGMA journal_mode=DELETE")
+    conn.execute("VACUUM")
     conn.close()
 
     file_size = db_path.stat().st_size / 1e6

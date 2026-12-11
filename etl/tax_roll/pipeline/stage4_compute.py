@@ -40,11 +40,12 @@ def _load_tax_rates(fiscal_year: str) -> dict[str, float]:
 
 
 def _taxclass_to_rate_key(tc: str) -> str:
-    """Map tax class (including 2a, 2b, 2c) to rate lookup key."""
+    """Map tax class (including subclasses 1A-1D, 2A-2C, 4A) to rate lookup key.
+
+    NYC sets one rate per class; the letter subclasses share their class rate.
+    """
     tc = str(tc).strip().lower()
-    if tc.startswith("2"):
-        return "2"
-    return tc
+    return tc[:1] if tc[:1] in ("1", "2", "3", "4") else tc
 
 
 def run(fiscal_year: str = config.FISCAL_YEAR):
@@ -70,25 +71,30 @@ def run(fiscal_year: str = config.FISCAL_YEAR):
     if unmapped > 0:
         logger.warning(f"[compute] {unmapped:,} properties with unmapped tax class")
 
-    # Compute taxable assessed
-    # Start from PVAD's cur_taxable_assessed (billable value before exemptions).
-    # For partially exempt properties, curtxbtot already reflects assessment caps
-    # and transition adjustments — do NOT subtract exemptions again or we double-count.
-    # For FULLY exempt properties (government, nonprofit, religious), curtxbtot is
-    # still positive even though they owe $0 — zero those out explicitly.
-    core["taxable_assessed"] = core["cur_taxable_assessed"].fillna(0)
-    fully_exempt = core["total_exempt_value"].fillna(0) >= core["cur_actual_assessed"]
-    core.loc[fully_exempt, "taxable_assessed"] = 0
-    core["taxable_assessed"] = core["taxable_assessed"].clip(lower=0)
-
+    # Taxable billable assessed value = taxable AV minus taxable exemptions
+    # (PVAD TXBTOT - TXBEXTOT), kept per rate class by stage 2 because one lot
+    # can hold records in different classes (easements, REUC sub-idents).
+    # Summed over the roll this reproduces DOF's "Assessment Roll" line in the
+    # FY2026 Annual Report Table 4 (taxable billable AV, STAR already
+    # removed). Fully exempt parcels have TXBEXTOT >= TXBTOT and come out at 0.
+    bav_cols = {k: f"bav_class{k}" for k in ("1", "2", "3", "4")}
+    core["taxable_assessed"] = sum(core[c].fillna(0) for c in bav_cols.values())
+    core["gross_tax"] = sum(core[c].fillna(0) * tax_rates[k] for k, c in bav_cols.items())
+    fully_exempt = (core["cur_taxable_assessed"] > 0) & (core["taxable_assessed"] <= 0)
     logger.info(
-        f"[compute] Fully exempt properties zeroed out: {fully_exempt.sum():,} "
-        f"(exempt_value >= actual_assessed)"
+        f"[compute] Fully exempt lots (taxable exemption >= taxable AV): {fully_exempt.sum():,}; "
+        f"partially exempt: {((core['cur_taxable_exempt'] > 0) & ~fully_exempt).sum():,}"
     )
 
-    # Gross and net tax
-    core["gross_tax"] = core["taxable_assessed"] * core["tax_rate"]
+    # Net tax = gross tax minus abatements (credits against the bill), floored at 0.
     core["net_tax"] = (core["gross_tax"] - core["total_abatement_amount"]).clip(lower=0)
+    applied = (core["gross_tax"] - core["net_tax"]).sum()
+    logger.info(
+        f"[compute] Billable AV ${core['taxable_assessed'].sum() / 1e6:,.1f}M, gross tax "
+        f"${core['gross_tax'].sum() / 1e6:,.1f}M, abatements on file "
+        f"${core['total_abatement_amount'].sum() / 1e6:,.1f}M (applied ${applied / 1e6:,.1f}M), "
+        f"net tax ${core['net_tax'].sum() / 1e6:,.1f}M"
+    )
 
     # === Step 2: Effective Tax Rate ===
     core["effective_rate"] = np.where(

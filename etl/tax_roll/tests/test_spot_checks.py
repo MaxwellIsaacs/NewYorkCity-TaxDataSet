@@ -10,9 +10,11 @@ from pathlib import Path
 
 import pytest
 
-DATA_DIR = Path(__file__).parent.parent / "data"
-INTERMEDIATE = DATA_DIR / "intermediate"
-OUTPUT = Path(__file__).parent.parent / "output"
+from pipeline import config
+
+# Follows NYC_TAX_ROLL_WORKDIR, like the pipeline.
+INTERMEDIATE = config.INTERMEDIATE_DIR
+OUTPUT = config.OUTPUT_DIR
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -53,7 +55,7 @@ class TestCoreComputed:
 
     def test_taxclass_valid(self):
         """All tax classes should be valid."""
-        valid = {"1", "2", "2a", "2b", "2c", "3", "4"}
+        valid = {"1", "1a", "1b", "1c", "1d", "2", "2a", "2b", "2c", "3", "4", "4a"}
         actual = set(self.core["taxclass"].dropna().unique())
         assert actual.issubset(valid), f"Invalid tax classes: {actual - valid}"
 
