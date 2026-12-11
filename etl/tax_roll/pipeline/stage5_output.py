@@ -231,9 +231,9 @@ def generate_sqlite():
         ).fetchone()[0],
         "census_tracts": conn.execute("SELECT COUNT(*) FROM census_tracts").fetchone()[0],
     }
-    # Publish as one self-contained file (no -wal/-shm sidecars).
-    conn.execute("PRAGMA journal_mode=DELETE")
-    conn.execute("VACUUM")
+    # Rollback journal (the default), so the published file is self-contained
+    # with no -wal/-shm sidecars.
+    assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     conn.close()
 
     file_size = db_path.stat().st_size / 1e6
