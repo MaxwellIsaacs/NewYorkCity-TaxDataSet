@@ -180,6 +180,5 @@ it, in application code.
 
 ## Tests
 
-`tests/db/` runs against `RML_TEST_DATABASE_URL` (skipped when unset).
-`tests/db/conftest.py` upgrades that database to `heads` once per session,
-so the suite is also a live check of migration idempotence.
+The database tests (`tests/db/`, run against `RML_TEST_DATABASE_URL`) were
+not carried over into this repository. Migrations are currently untested here.

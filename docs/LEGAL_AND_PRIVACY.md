@@ -76,7 +76,7 @@ NYC DOF's assessment roll (`8y4t-faws`) publishes a single unparsed `owner` text
 ### Rule 4: Zero Private Listing Data or Unreviewed LLM Claims
 
 - Residential price benchmarks in `datasets/sales_benchmarks/` derive strictly from NYC DOF Rolling Sales deeds and DCP PLUTO building attributes.
-- Statutory anomaly records in `datasets/tax_law/` include only human-audited statutory gaps and settled New York Court of Appeals / Department of Taxation and Finance controls cited directly to primary statutory sections.
+- No statutory anomaly dataset is committed yet (`etl/tax_law/` ships the parser and graph code only). Any future one must include only human-audited statutory gaps and settled New York Court of Appeals / Department of Taxation and Finance controls cited directly to primary statutory sections.
 
 ---
 

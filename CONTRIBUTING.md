@@ -22,7 +22,7 @@ NYC agencies retire and replace Socrata 4x4 dataset identifiers without redirect
 - Verify every NYC Open Data 4x4 identifier against live Socrata metadata (`https://data.cityofnewyork.us/api/views/<4x4>.json`) before adding or modifying an ingest script. Check `rowsUpdatedAt` to confirm the feed is actively maintained.
 - Check [`docs/SOURCING_AND_PROVENANCE.md`](docs/SOURCING_AND_PROVENANCE.md) to ensure you do not reintroduce retired identifiers such as `yjxr-fw8i` (use `8y4t-faws` for DOF PVAD/RPAD) or `uwyv-629c` and `a2nx-4u46` (use `ygpa-z7cr` for HPD Complaints and Problems).
 - Use deterministic keyset pagination (`$select=*,:id`, `$order=:id`, `$where=:id > '<last_id>'`) rather than large `$offset` scans on Socrata SODA v2 endpoints.
-- Every dataset added to `datasets/` must be registered in `site/catalog.json` and documented column-for-column in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md), naming its exact upstream source, fiscal or calendar vintage, join keys, and known caveats.
+- Every dataset added to `datasets/` must be registered in `site/catalog.json` (run `make catalog`; it records columns, row counts and checksums) and its upstream source, fiscal or calendar vintage, join keys and known caveats must be documented in [`docs/SOURCING_AND_PROVENANCE.md`](docs/SOURCING_AND_PROVENANCE.md) and, for caveats, the README's "Known data caveats" section.
 
 ### 3. Canonical Key Normalization
 
@@ -54,7 +54,7 @@ Never write ad-hoc regexes for Borough-Block-Lot (BBL) identifiers, NYC street a
    make test
    ```
 
-   `make test` runs `pytest` across `tests/test_core_normalizers.py` and `tests/test_catalog_and_subsets.py`. Those tests enforce BBL and address normalization edge cases, statutory citation parsing, JSON/CSV schema integrity across `datasets/`, `site/catalog.json` completeness, and the ban on `owner` columns in crossover extracts.
+   `make test` runs `pytest` over `tests/` (`test_bbl.py`, `test_address_and_citations.py`, `test_tax_law_and_prep.py`, `test_catalog_and_subsets.py`, `test_public_db.py`). Those tests enforce BBL and address normalization edge cases, statutory citation parsing, CSV schema and privacy invariants across `datasets/`, that `site/catalog.json` checksums match the files, and the ban on `owner` columns in committed extracts.
 
 ## Reporting Data Errors or Agency Updates
 
