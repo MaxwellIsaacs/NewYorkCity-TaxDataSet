@@ -28,7 +28,7 @@ def _load_tax_rates(fiscal_year: str) -> dict[str, float]:
         raise FileNotFoundError(
             f"Tax rates file not found: {rates_path}\n"
             "Create data/manual/tax_rates.json with format:\n"
-            '{"fy2026": {"1": 0.19963, "2": 0.12267, "3": 0.12826, "4": 0.10646}}'
+            '{"fy2026": {"1": 0.19843, "2": 0.12439, "3": 0.11108, "4": 0.10848}}'
         )
     with open(rates_path) as f:
         all_rates = json.load(f)

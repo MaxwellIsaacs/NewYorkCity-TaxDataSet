@@ -6,7 +6,7 @@
 
 1. **Deterministic joins before analytics.** Every parcel identifier, street address, and statutory cross-reference passes through shared normalizers in `pkg/nyc_civic/` before any cross-domain join executes.
 2. **Mechanical provenance.** In our housing accountability store (`app.fact`), every record carries `source_dataset`, `source_pk`, `source_row_url`, and `source_timestamp`. Aggregations are pure arithmetic over traceable official records.
-3. **Right-sized storage tiers.** Parcel-wide fiscal snapshots (`1,085,019` FY2026 lots) ship in an embedded Git LFS SQLite database (`module3.sqlite`) for instant local querying. High-cardinality multi-year agency histories (`153.6M+` rows across 20 datasets) live in PostgreSQL (`rml`) and export audited, PII-free summary tables into `datasets/`.
+3. **Right-sized storage tiers.** Parcel-wide fiscal snapshots (`1,085,019` lots, labelled FY2026; see the README's data caveats for the roll vintage) ship in an embedded Git LFS SQLite database (`module3.sqlite`) for instant local querying. High-cardinality multi-year agency histories (`153.6M+` rows across 20 datasets) live in PostgreSQL (`rml`) and export audited, PII-free summary tables into `datasets/`.
 4. **Privacy by construction.** Tenant identities, complainant names, and natural-person home addresses are excluded at the projection and export boundary, never hidden solely in frontend UI code. One deliberate exception: `module3.sqlite` keeps DOF's public `owner` column as published on the roll (maintainer decision, see [`LEGAL_AND_PRIVACY.md`](LEGAL_AND_PRIVACY.md) Rule 3). `make public-db` writes an owner-free copy.
 
 ---
@@ -116,7 +116,7 @@ erDiagram
         string nta2020 FK "DCP 2020 Neighborhood Tabulation Area"
         int condo_no FK "DOF Condominium Declaration Number"
         string taxclass "1, 2, 2a, 2b, 2c, 3, or 4"
-        int market_value "DOF FY2026 Full Market Value"
+        int market_value "DOF Full Market Value (roll vintage: see README caveats)"
         int net_tax "Annual Net Property Tax Billed"
         float effective_rate "net_tax divided by market_value"
         int total_abatement_amount "Annual Tax Abatement Dollars"

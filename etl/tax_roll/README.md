@@ -1,6 +1,10 @@
 # etl/tax_roll
 
-Five-stage FY2026 NYC property tax roll pipeline (from whopaystaxes). Produces the 1,085,019-parcel SQLite database behind `module3.sqlite` and the `datasets/tax_and_budget/` extracts.
+Five-stage FY2026 NYC property tax roll pipeline (from whopaystaxes). Produces the parcel SQLite database published as `module3.sqlite` (1,085,019 parcels) and the `datasets/tax_and_budget/` extracts.
+
+The published `module3.sqlite` was built before `PVAD_ROLL` pinned a single roll and before `tax_rates.json` held FY2026 rates, so its values come mostly from the FY2023 roll. Stage 4 still taxes `curtxbtot` without subtracting `curtxbextot` (partial exemptions). See the root README's "Known data caveats".
+
+`rebuild_from_sqlite.py` regenerates `condo_index.json`, `replay_stats.json` and `lottery_pairs.json` from a built database using the stage 3 to 5 code, without the parquet intermediates.
 
 ```bash
 cd etl/tax_roll

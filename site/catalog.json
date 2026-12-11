@@ -23,6 +23,7 @@
       "bytes": 196055,
       "sha256": "ef99e13ff7eded8c440cf0cfc8cc833985e483537016d451dbd35bb8da6f3dfb",
       "license": "CC0-1.0",
+      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
       "columns": [
         "bbl",
         "full_address",
@@ -53,6 +54,7 @@
       "bytes": 46679,
       "sha256": "4035b9e2a4b05557daa8e7e366c3705d08b09cedd2db3986df4cca07601b7fd5",
       "license": "CC0-1.0",
+      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
       "columns": [
         "bbl",
         "full_address",
@@ -83,6 +85,7 @@
       "bytes": 26448,
       "sha256": "c38e1b9b763756e1de858c5300b24a9b8b3fe741e754d92950ca844b492a3cdd",
       "license": "CC0-1.0",
+      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
       "columns": [
         "nta2020",
         "borough",
@@ -111,6 +114,7 @@
       "bytes": 468,
       "sha256": "0206665029af34f07513c001fb01b91ce42028e96320307c4ca7a755612aa69d",
       "license": "CC0-1.0",
+      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
       "columns": [
         "open_bc_bin",
         "building_count",
@@ -129,6 +133,7 @@
       "bytes": 488,
       "sha256": "dc72f806b33f1d966c7d3c167a4d203c85d90a83345af38b6047b3dd4ba3a140",
       "license": "CC0-1.0",
+      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
       "columns": [
         "borough",
         "borough_name",

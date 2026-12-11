@@ -18,7 +18,21 @@ LICENSE = "CC0-1.0"
 SKIP_SUFFIX = {".jpg", ".png", ".md"}
 SKIP_NAMES = {".gitkeep", ".gitignore"}
 # Free-text caveats attached to catalog entries, keyed by repo-relative path.
+_STALE_HOUSING = (
+    "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined "
+    "database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats."
+)
 NOTES = {
+    **{
+        f"datasets/{p}": _STALE_HOUSING
+        for p in (
+            "housing/borough_housing_summary.csv",
+            "crossover/abated_high_violation_buildings.csv",
+            "crossover/harassment_abated_buildings.csv",
+            "crossover/nta_housing_and_tax.csv",
+            "crossover/violation_load_vs_tax_rate.csv",
+        )
+    },
     "datasets/tax_prep_and_aid/vita_sites.csv": "Historical: NYC Open Data 5kqf-fg3n, rows last updated 2019-07-24 (2019 filing season). Confirm hours and status with providers.",
     "datasets/tax_prep_and_aid/vita_sites.json": "Historical: NYC Open Data 5kqf-fg3n, rows last updated 2019-07-24 (2019 filing season). Confirm hours and status with providers.",
 }

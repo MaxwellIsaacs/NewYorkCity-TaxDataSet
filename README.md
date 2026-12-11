@@ -8,7 +8,7 @@ Formerly `NewYorkCity-TaxDataSet`. Datasets are `CC0-1.0`. Code is `AGPL-3.0-or-
 
 | Domain | Where | What |
 | --- | --- | --- |
-| Property tax and budget | `datasets/tax_and_budget/`, `module3.sqlite` (Git LFS) | 1,085,019 FY2026 parcels, tax class and borough rollups, neighborhood tax burden, the NYC-to-Albany fiscal drain, subsidized condo index, matched-value pairs |
+| Property tax and budget | `datasets/tax_and_budget/`, `module3.sqlite` (Git LFS) | 1,085,019 parcels (labelled FY2026 but built from older rolls, see caveats), tax class and borough rollups, neighborhood tax burden, the NYC-to-Albany fiscal drain, subsidized condo index, matched-value pairs |
 | Housing enforcement | `datasets/housing/`, `etl/housing/` | HPD, DOB, OATH, ACRIS, evictions, 311 and campaign finance pipeline, borough rollups |
 | Tax x housing crossover | `datasets/crossover/` | Neighborhood joins of tax rate against violation load, abated buildings with heavy violations, harassment findings |
 | Sales benchmarks | `datasets/sales_benchmarks/` | Median sale price and effective tax rate by borough, property type and neighborhood |
@@ -102,7 +102,8 @@ str(parse_ny_citation("RPTL section 421-a(2)(b)"))  # 'NYS-RPTL §421-a(2)(b)'
 | Command | Effect |
 | --- | --- |
 | `make test` | Run the test suite |
-| `make subsets` | Regenerate `datasets/crossover/` and sales extracts from the SQLite database |
+| `make tax-subsets` | Regenerate the tax and sales extracts and the stage 5 JSON from `module3.sqlite` (JSON step needs `pip install .[etl]`) |
+| `make subsets` | Regenerate every CSV, including housing and crossover, from a combined database with the `wml` table (`NYC_COMBINED_SQLITE=path`) |
 | `make catalog` | Regenerate `site/catalog.json` |
 | `make tax-roll` | Run the five-stage FY2026 tax roll pipeline (needs `pip install .[etl]`) |
 | `make public-db` | Optional. Write `module3.public.sqlite`, the parcel database without the `owner` column |
@@ -123,6 +124,16 @@ The CSV and JSON extracts under `datasets/` never carry owner strings, and no te
 
 ## Known data caveats
 
+- **`module3.sqlite` is not a clean FY2026 roll.** Checked against DOF's own roll on NYC Open Data (`8y4t-faws`) for 300 random parcels, its market values match the FY2023 final roll for 260, the FY2024 roll for 39 and both for 1. None match FY2026. The build predates the single-roll filter now in `etl/tax_roll/pipeline/stage2_clean.py` (`PVAD_ROLL`). Two further problems affect every dollar figure in it:
+  - Tax was computed with class rates that are not FY2026 rates (19.963 / 12.267 / 12.826 / 10.646 per $100, a mix of FY2021 to FY2023 rates). `tax_rates.json` now holds DOF's FY2026 rates (19.843 / 12.439 / 11.108 / 10.848).
+  - Partial exemptions are not subtracted. Stage 4 taxes `curtxbtot`. DOF's taxable billable assessed value is `curtxbtot - curtxbextot`: summed over the FY2026 roll by class, that difference equals the class totals in DOF's FY2026 annual report to the $0.1M. Fully exempt parcels are zeroed, so the database is far closer to DOF than the old rollups were, but it is not DOF's number.
+
+  Rebuild with `make tax-roll` before quoting dollar figures as FY2026.
+- **Official FY2026 figures to quote instead.** NYC Department of Finance, *Annual Report on the NYC Property Tax, FY2026* (Fast Facts and Table 4): levy $37,976.6M, net levy billed after abatements and STAR $36,184.2M. Net levy over taxable market value: class 1 $5,306.9M on $781.3B (0.68%), class 2 $13,880.3M on $395.1B (3.51%), class 3 $3,145.0M on $63.2B (4.98%), class 4 $13,852.1M on $334.8B (4.14%). Class 2 pays about 5.2 times the class 1 effective rate.
+- **Effective rates in the rollups include exempt property in the denominator.** `weighted_effective_rate` in `tax_class_summary.csv` and `borough_property_summary.csv` is total net tax over total market value of every parcel, including fully exempt ones. DOF excludes fully exempt property. The gap is largest for class 4 (2.71% here, 4.14% from DOF).
+- **Earlier tax rollups were built from a different database.** Until December 2026, `tax_class_summary.csv`, `borough_property_summary.csv`, `nta_tax_burden.csv` and both sales benchmark files came from a `combined.sqlite` (1,101,373 parcels, $53.95B net tax) that is on the FY2026 roll but taxes fully exempt parcels: the 41,094 parcels `module3.sqlite` zeroes as fully exempt carry $13.4B of net tax there, $10.6B of it in class 4. They have been regenerated from `module3.sqlite`, and `tests/test_catalog_and_subsets.py` now checks that their totals equal the database's parcel count in `site/catalog.json`.
+- **Housing and crossover extracts still come from that older database.** `datasets/housing/borough_housing_summary.csv` and the four `datasets/crossover/` files need its `wml` housing table, which is not in `module3.sqlite`, so they were not regenerated. Their tax columns (`net_tax`, `effective_rate`, class 2 rates) come from that database and do not match `module3.sqlite`. Parcels that `module3.sqlite` treats as fully exempt make up 37 of 1,698 rows in `abated_high_violation_buildings.csv`, 14 of 403 in `harassment_abated_buildings.csv`, and 2,208 of the 21,962 class 2 rental buildings behind `violation_load_vs_tax_rate.csv`, each with a nonzero tax there. Rebuilding them needs the `wml` join (see `etl/crossover/README.md`) run against a corrected tax roll.
+- **`property_type` has no `rental` value in `module3.sqlite`.** 133,786 parcels that the FY2026 build classified as `rental` are labelled `coop`, so `coop` rows in `borough_property_summary.csv` and `datasets/sales_benchmarks/` include rental buildings.
 - **421-a flag.** `has_421a` is `0` on every row of `module3.sqlite`, so it says nothing. Use `total_abatement_amount > 0` for abatements and `has_j51` to separate J-51. The flag is not carried into any committed extract.
 - **Heat complaints are not published.** `heat_complaints` is zero on every row of the housing join the extracts are built from, so the former `heat_complaints` and `total_heat_complaints` columns were all zero. They have been removed from the housing and crossover extracts rather than published as zero complaints.
 - **VITA sites are historical.** `datasets/tax_prep_and_aid/vita_sites.*` reproduces NYC Open Data `5kqf-fg3n`, whose rows were last updated in July 2019 and describe the 2019 filing season. Confirm hours and status with each provider. `zip` is parsed from the upstream mapped address because the upstream `postcode` field is empty. Upstream `ada_accessible` is empty on every row and is not published.
