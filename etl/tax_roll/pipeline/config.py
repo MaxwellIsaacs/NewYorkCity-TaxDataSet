@@ -2,6 +2,7 @@
 Pipeline configuration: paths, fiscal year, source URLs, validation rules.
 """
 
+import os
 from pathlib import Path
 
 # --- Fiscal Year ---
@@ -9,11 +10,15 @@ FISCAL_YEAR = "fy2026"
 
 # --- Paths ---
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_DIR / "data"
+# Hand-curated inputs are committed; downloads, intermediates and outputs are
+# large and go to a work directory. Set NYC_TAX_ROLL_WORKDIR to keep them out
+# of the checkout (default: the old in-repo locations, which are gitignored).
+MANUAL_DIR = PROJECT_DIR / "data" / "manual"
+_WORKDIR = os.environ.get("NYC_TAX_ROLL_WORKDIR")
+DATA_DIR = Path(_WORKDIR) / "data" if _WORKDIR else PROJECT_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"
 INTERMEDIATE_DIR = DATA_DIR / "intermediate"
-MANUAL_DIR = DATA_DIR / "manual"
-OUTPUT_DIR = PROJECT_DIR / "output"
+OUTPUT_DIR = Path(_WORKDIR) / "output" if _WORKDIR else PROJECT_DIR / "output"
 STREETVIEW_DIR = OUTPUT_DIR / "streetview"
 VALIDATION_REPORT_PATH = DATA_DIR / "validation_report.txt"
 
@@ -22,17 +27,38 @@ SOCRATA_BASE = "https://data.cityofnewyork.us/api/views/{dataset_id}/rows.csv?ac
 SOCRATA_API = "https://data.cityofnewyork.us/resource/{dataset_id}.csv"
 
 # --- Source URLs ---
-# PVAD: "Property Valuation and Assessment Data Tax Classes 1,2,3,4"
-# Updated March 2026. Contains all tax classes. Uses lowercase field names.
+# PVAD: "Property Valuation and Assessment Data Tax Classes 1,2,3,4".
+# The dataset holds every roll from assessment year 2023 on (~11.7M rows): one
+# row per parcel per (YEAR, PERIOD) snapshot. YEAR is the fiscal year the roll
+# taxes (YEAR 2026 = FY2026, July 2025 to June 2026; its totals tie to DOF's
+# FY2026 Annual Report Table 4). PERIOD, per the dataset's data dictionary
+# (Property_Assessment_Data_Dictionary.xlsx):
+#   0 = start of assessment year (prior-year fields only)
+#   1 = tentative roll published (January)
+#   2 = change-by-notice period ended
+#   3 = final roll published (May); FIN* fields populated
+#   4 = a remission was entered for the property
+# The pipeline taxes exactly one roll, chosen here, and stage 2 hard-fails if
+# any row it keeps is from another year or period.
 PVAD_DATASET_ID = "8y4t-faws"
-# The dataset contains every roll from 2023 on (~11.7M rows). Download and
-# process exactly one roll: PVAD_ROLL = (year, period). Period 3 is the final
-# roll. stage2 hard-fails if the filtered roll is not a complete citywide file.
-PVAD_ROLL = ("2026", "3")
-PVAD_URL = (
-    SOCRATA_API.format(dataset_id=PVAD_DATASET_ID)
-    + "?$where=year='{y}' and period='{p}'&$limit=2000000".format(y=PVAD_ROLL[0], p=PVAD_ROLL[1])
-)
+PVAD_YEAR = "2026"
+PVAD_PERIOD = "3"
+PVAD_ROLL = (PVAD_YEAR, PVAD_PERIOD)
+# Which value set to read: "fin" (FIN* = values as published on the final
+# roll) or "cur" (CUR* = most current values, which move with later
+# corrections). For a final-roll build read FIN*; stage 2 reports how many
+# rows have CUR* != FIN*.
+PVAD_VALUE_PREFIX = "fin"
+PVAD_VALUE_FIELDS = ("mkttot", "acttot", "actextot", "txbtot", "txbextot", "taxclass")
+PVAD_SELECT = [
+    "parid", "boro", "block", "lot", "easement", "rectype", "year", "period",
+    "bldg_class", "owner", "housenum_lo", "housenum_hi", "street_name", "zip_code",
+    "units", "coop_apts", "coop_num", "yrbuilt", "gross_sqft", "land_area",
+    "num_bldgs", "condo_number", "valref", "newdrop", "noav",
+    *[f"{pre}{f}" for pre in ("cur", "fin") for f in PVAD_VALUE_FIELDS],
+]
+PVAD_WHERE = f"year='{PVAD_YEAR}' AND period='{PVAD_PERIOD}'"
+PVAD_URL = SOCRATA_API.format(dataset_id=PVAD_DATASET_ID)
 
 # PLUTO from NYC Open Data (Bytes of the Big Apple zip URLs are dead as of 2025)
 PLUTO_DATASET_ID = "64uk-42ks"
@@ -93,53 +119,25 @@ NYC_COUNTY_FIPS = {
 # NTA Boundaries from DCP
 NTA_BOUNDARIES_URL = "https://data.cityofnewyork.us/api/geospatial/t4u8-ceg4?method=export&type=GeoJSON"
 
-# --- PVAD Column Mapping ---
-# The PVAD on 8y4t-faws uses lowercase column names. Map to our canonical names.
-# If column names change in a future year, update this dict.
-PVAD_COLUMN_MAP = {
-    # source -> canonical
-    "parid": "bble",
-    "boro": "boro",
-    "block": "block",
-    "lot": "lot",
-    "owner": "owner",
-    "bldg_class": "bldg_class",
-    "curtaxclass": "taxclass",
-    "curacttot": "cur_actual_assessed",
-    "curtxbtot": "cur_taxable_assessed",
-    "curmkttot": "cur_market_total",
-    "curactextot": "cur_exempt_total",
-    "housenum_lo": "housenum_lo",
-    "housenum_hi": "housenum_hi",
-    "street_name": "street_name",
-    "zip_code": "zip",
-    "units": "units",
-    "coop_apts": "coop_apts",
-    "coop_num": "coop_num",
-    "yrbuilt": "year_built",
-    "gross_sqft": "gross_sqft",
-    "land_area": "land_area",
-    "num_bldgs": "num_bldgs",
-    "year": "assessment_year",
-    "period": "period",
-}
-
 # --- Socrata download limits ---
 # The Socrata API has a default limit of 1000 rows. For bulk downloads,
 # we use $limit and paginate. The bulk CSV download endpoint has no limit.
-SOCRATA_BULK_LIMIT = 50_000  # Rows per API page
+SOCRATA_BULK_LIMIT = 100_000  # Rows per API page (paged downloads)
 SOCRATA_MAX_ROWS = 1_200_000  # Safety cap for PVAD
 
 # --- Source Registry ---
 SOURCES = {
     "pvad": {
         "url": PVAD_URL,
-        "format": "csv",
+        "format": "socrata_paged",
+        "where": PVAD_WHERE,
+        "select": PVAD_SELECT,
         "filename": "pvad.csv",
         "expected_columns": [
-            "parid", "curtaxclass", "curacttot", "curmkttot",
+            "parid", "year", "period", "curtaxclass", "curacttot", "curmkttot",
+            "fintaxclass", "fintxbtot", "fintxbextot", "finmkttot",
         ],
-        "numeric_columns": ["curacttot", "curmkttot", "curtxbtot"],
+        "numeric_columns": ["curacttot", "curmkttot", "curtxbtot", "fintxbtot", "fintxbextot"],
         "min_rows": 900_000,
         "max_rows": 2_000_000,
         "key_field": "parid",

@@ -95,6 +95,63 @@ def _download_csv(source_name: str, source_cfg: dict, dest_dir: Path, force: boo
     return _download_to_file(source_cfg["url"], dest)
 
 
+def _download_socrata_paged(source_name: str, source_cfg: dict, dest_dir: Path, force: bool) -> Path:
+    """Download a filtered Socrata query page by page into one CSV.
+
+    A single unpaged request for a ~1M-row slice of a 11.7M-row dataset can
+    stall past the read timeout before the first byte arrives. Pages are
+    ordered by the row id so they are disjoint and complete.
+    """
+    import csv
+    import requests
+
+    filename = source_cfg.get("filename", f"{source_name}.csv")
+    dest = dest_dir / filename
+    if dest.exists() and dest.stat().st_size > 0 and not force:
+        logger.info(f"[{source_name}] Already exists ({dest.stat().st_size / 1e6:.1f} MB), skipping: {dest}")
+        return dest
+
+    page_size = config.SOCRATA_BULK_LIMIT
+    select = ",".join(source_cfg["select"])
+    tmp = dest.with_suffix(".part")
+    total = 0
+    offset = 0
+    with open(tmp, "w", newline="") as out:
+        writer = None
+        while True:
+            params = {
+                "$select": select,
+                "$where": source_cfg["where"],
+                "$order": ":id",
+                "$limit": str(page_size),
+                "$offset": str(offset),
+            }
+            for attempt in range(4):
+                try:
+                    resp = requests.get(source_cfg["url"], params=params, timeout=600)
+                    resp.raise_for_status()
+                    break
+                except requests.RequestException as e:
+                    if attempt == 3:
+                        raise RuntimeError(f"[{source_name}] page at offset {offset} failed: {e}") from e
+                    logger.warning(f"[{source_name}] page at offset {offset} failed ({e}), retrying")
+                    time.sleep(10 * (attempt + 1))
+            rows = list(csv.reader(io.StringIO(resp.text)))
+            header, body = rows[0], rows[1:]
+            if writer is None:
+                writer = csv.writer(out)
+                writer.writerow(header)
+            writer.writerows(body)
+            total += len(body)
+            logger.info(f"[{source_name}] offset {offset:,}: {len(body):,} rows (total {total:,})")
+            if len(body) < page_size:
+                break
+            offset += page_size
+    tmp.replace(dest)
+    logger.info(f"[{source_name}] Downloaded {total:,} rows to {dest}")
+    return dest
+
+
 def _download_csv_zip(source_name: str, source_cfg: dict, dest_dir: Path, force: bool) -> Path:
     """Download a ZIP containing CSV(s), extract the main CSV."""
     filename = source_cfg.get("filename", f"{source_name}.csv")
@@ -242,7 +299,7 @@ def _load_for_validation(source_name: str, source_cfg: dict, dest_dir: Path):
 
     fmt = source_cfg["format"]
 
-    if fmt == "csv":
+    if fmt in ("csv", "socrata_paged"):
         path = dest_dir / source_cfg.get("filename", f"{source_name}.csv")
         return pd.read_csv(path, dtype=str, low_memory=False)
 
@@ -288,6 +345,8 @@ def run(fiscal_year: str = config.FISCAL_YEAR, force: bool = False):
         try:
             if fmt == "csv":
                 _download_csv(source_name, source_cfg, dest_dir, force)
+            elif fmt == "socrata_paged":
+                _download_socrata_paged(source_name, source_cfg, dest_dir, force)
             elif fmt == "csv_zip":
                 _download_csv_zip(source_name, source_cfg, dest_dir, force)
             elif fmt == "xlsx_multi":
@@ -316,10 +375,8 @@ def run(fiscal_year: str = config.FISCAL_YEAR, force: bool = False):
                 for i, col in enumerate(df.columns):
                     logger.info(f"  [{i:3d}] {col}")
                 logger.info("=" * 70)
-                logger.info(
-                    "If column names have changed from prior years, "
-                    "update PVAD_COLUMN_MAP in config.py"
-                )
+                rolls = df.groupby(["year", "period"]).size()
+                logger.info(f"PVAD (year, period) row counts:\n{rolls.to_string()}")
 
             warnings, errors = validate_source(source_name, df)
             validation_results[source_name] = (warnings, errors)
