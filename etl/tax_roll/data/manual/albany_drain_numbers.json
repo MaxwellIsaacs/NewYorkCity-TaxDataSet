@@ -1,0 +1,43 @@
+{
+  "fiscal_year": "SFY 2021-22",
+  "source": "CUNY Institute for State & Local Governance, December 2025",
+  "source_url": "https://islg.cuny.edu/resources/fiscal-flow-nyc-albany",
+  "nyc_contribution_to_state": 68800000000,
+  "state_expenditure_in_nyc": 47600000000,
+  "net_transfer": 21200000000,
+  "attribution_method": "place_of_work",
+  "equivalency_cards": [
+    {
+      "label": "NYPD annual operating budgets",
+      "value": 3.6,
+      "comparison_amount": 5830000000,
+      "comparison_source": "NYC Council Finance Division, NYPD FY2025 Adopted Budget",
+      "comparison_url": "https://council.nyc.gov/budget/wp-content/uploads/sites/54/2025/05/New-York-Police-Department-1.pdf",
+      "note": "FY2025 adopted operating budget of $5.83B. The annual drain to Albany could fund the entire NYPD 3.6 times over."
+    },
+    {
+      "label": "fully funded universal pre-K programs",
+      "value": 12.7,
+      "comparison_amount": 1670000000,
+      "comparison_source": "NYC Comptroller, FY2024 DOE Pre-K Spending",
+      "comparison_url": "https://comptroller.nyc.gov/reports/spotlight-nycs-publicly-supported-child-care-programs/",
+      "note": "Combined 3-K for All + Pre-K for All spending of $1.67B (FY2024, excluding special ed pre-K)."
+    },
+    {
+      "label": "MTA capital plans",
+      "value": 1.5,
+      "comparison_amount": 13680000000,
+      "comparison_source": "MTA 2025-2029 Capital Program, Approved June 2025",
+      "comparison_url": "https://www.mta.info/press-release/mta-board-approves-2025-2029-capital-plan",
+      "note": "$68.4B five-year plan annualized to $13.68B/yr. The drain could fund 1.5 years of MTA capital investment annually."
+    },
+    {
+      "label": "times total U.S. military aid to Israel: $3.8B in 2021, $17.9B in 2024. That's even more than 2024. And we all know what's going on there.",
+      "value": 5.6,
+      "comparison_amount": 3800000000,
+      "comparison_source": "Congressional Research Service, U.S. Foreign Aid to Israel; Brown University Costs of War Project",
+      "comparison_url": "https://www.congress.gov/crs-product/RL33222",
+      "note": "Albany gets more every single year than the U.S. sent Israel even at wartime peak."
+    }
+  ]
+}

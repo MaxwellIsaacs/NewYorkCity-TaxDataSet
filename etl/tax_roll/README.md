@@ -1,0 +1,23 @@
+# etl/tax_roll
+
+Five-stage FY2026 NYC property tax roll pipeline (from whopaystaxes). Produces the 1,101,373-parcel SQLite database behind `module3.sqlite` and the `datasets/tax_and_budget/` extracts.
+
+```bash
+cd etl/tax_roll
+pip install -r requirements.txt          # or: nix develop
+python run_pipeline.py --fiscal-year fy2026 --stages all
+python run_pipeline.py --stages 4,5      # rerun only the compute and output stages
+python run_pipeline.py --stages 1 --force
+```
+
+| Stage | Module | Does |
+| --- | --- | --- |
+| 1 | `stage1_download.py` | Pulls DOF roll, abatements, exemptions, J-51, PLUTO, ACS and validates row counts |
+| 2 | `stage2_clean.py` | Normalizes BBLs and types, drops bad rows |
+| 3 | `stage3_join.py` | Joins on BBL, adds census tract and neighborhood |
+| 4 | `stage4_compute.py` | Net tax, effective rate, per-unit tax, condo subsidy flags |
+| 5 | `stage5_output.py` | Writes SQLite, JSON and CSV outputs |
+
+Source identifiers live in `pipeline/config.py` and are documented in [`docs/SOURCING_AND_PROVENANCE.md`](../../docs/SOURCING_AND_PROVENANCE.md). Hand-curated inputs are in `data/manual/`. Tests: `pytest tests/`. Analysis scripts in `analysis/` are exploratory and not part of the published pipeline.
+
+Caveat: in downstream tables `has_421a` is 0 on every row. Use `total_abatement_amount > 0`.

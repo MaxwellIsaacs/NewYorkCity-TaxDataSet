@@ -1,0 +1,4 @@
+The files under datasets/ are dedicated to the public domain under CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/). They are derived from public NYC, NYS and
+federal records; please cite the upstream agencies. Code elsewhere in this repository is
+AGPL-3.0-or-later (see ../LICENSE).

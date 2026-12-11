@@ -1,0 +1,351 @@
+{
+  "name": "nyc-civic-data",
+  "license": "CC0-1.0",
+  "lfs": {
+    "module3.sqlite": "Git LFS, 1,101,373 FY2026 parcels, run `git lfs pull`"
+  },
+  "datasets": [
+    {
+      "path": "datasets/LICENSE",
+      "domain": "LICENSE",
+      "bytes": 306,
+      "sha256": "d0a566586c97c7ee2029e30c01df5f4578799f1fce17b7802a82266640e2e4fa",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "datasets/crossover/abated_high_violation_buildings.csv",
+      "domain": "crossover",
+      "bytes": 199467,
+      "sha256": "9c13cc0b0e84b342cc80e69fcdb9e63947b5ea26154a991ad7d3c0c85a68beb1",
+      "license": "CC0-1.0",
+      "columns": [
+        "bbl",
+        "full_address",
+        "borough",
+        "zip",
+        "taxclass",
+        "bldg_class",
+        "property_type",
+        "is_corporate_owner",
+        "units_resolved",
+        "year_built",
+        "market_value",
+        "net_tax",
+        "effective_rate",
+        "has_j51",
+        "total_abatement_amount",
+        "open_bc",
+        "open_c",
+        "litigations",
+        "harassment_findings",
+        "heat_complaints",
+        "nta2020"
+      ],
+      "rows": 1698
+    },
+    {
+      "path": "datasets/crossover/harassment_abated_buildings.csv",
+      "domain": "crossover",
+      "bytes": 47501,
+      "sha256": "ed644e9e2e2274799c939c6e1ecd2a3c4f0c057999223e6e24524657e94467e7",
+      "license": "CC0-1.0",
+      "columns": [
+        "bbl",
+        "full_address",
+        "borough",
+        "zip",
+        "taxclass",
+        "bldg_class",
+        "property_type",
+        "is_corporate_owner",
+        "units_resolved",
+        "year_built",
+        "market_value",
+        "net_tax",
+        "effective_rate",
+        "has_j51",
+        "total_abatement_amount",
+        "open_bc",
+        "open_c",
+        "litigations",
+        "harassment_findings",
+        "heat_complaints",
+        "nta2020"
+      ],
+      "rows": 403
+    },
+    {
+      "path": "datasets/crossover/nta_housing_and_tax.csv",
+      "domain": "crossover",
+      "bytes": 26966,
+      "sha256": "6a9130d25da7ddfb2b08af8677f48a1a6b2e23a8558a8af454b61c3d2b18cc7c",
+      "license": "CC0-1.0",
+      "columns": [
+        "nta2020",
+        "borough",
+        "borough_name",
+        "matched_buildings",
+        "class2_buildings",
+        "total_units",
+        "class2_median_eff_rate",
+        "class2_weighted_eff_rate",
+        "abated_buildings",
+        "total_abatement_usd",
+        "total_open_bc",
+        "open_bc_per_100_units",
+        "total_open_c",
+        "total_heat_complaints",
+        "total_hpd_litigations",
+        "total_harassment_findings",
+        "tract_median_household_income",
+        "tract_median_gross_rent",
+        "pct_renter"
+      ],
+      "rows": 248
+    },
+    {
+      "path": "datasets/crossover/violation_load_vs_tax_rate.csv",
+      "domain": "crossover",
+      "bytes": 468,
+      "sha256": "0206665029af34f07513c001fb01b91ce42028e96320307c4ca7a755612aa69d",
+      "license": "CC0-1.0",
+      "columns": [
+        "open_bc_bin",
+        "building_count",
+        "total_units",
+        "avg_effective_rate",
+        "median_effective_rate",
+        "avg_monthly_tax_per_unit",
+        "abated_building_count",
+        "total_abatement_usd"
+      ],
+      "rows": 6
+    },
+    {
+      "path": "datasets/housing/borough_housing_summary.csv",
+      "domain": "housing",
+      "bytes": 520,
+      "sha256": "71752d08149a439127beb1b0173a94bcd81aa4a1fa129eccc40e6b1d3c982930",
+      "license": "CC0-1.0",
+      "columns": [
+        "borough",
+        "borough_name",
+        "matched_buildings",
+        "buildings_with_open_bc",
+        "total_open_bc",
+        "total_open_c",
+        "total_all_violations",
+        "total_hpd_litigations",
+        "buildings_with_harassment_finding",
+        "total_harassment_findings",
+        "total_heat_complaints"
+      ],
+      "rows": 5
+    },
+    {
+      "path": "datasets/sales_benchmarks/borough_property_type_sales.csv",
+      "domain": "sales_benchmarks",
+      "bytes": 1822,
+      "sha256": "370f82217c044b2384cb8145b5a3de84a87ede879842128c070b6b13e727ad94",
+      "license": "CC0-1.0",
+      "columns": [
+        "borough",
+        "borough_name",
+        "property_type",
+        "sale_count",
+        "min_sale_price",
+        "p25_sale_price",
+        "median_sale_price",
+        "p75_sale_price",
+        "median_year_built",
+        "median_effective_rate"
+      ],
+      "rows": 25
+    },
+    {
+      "path": "datasets/sales_benchmarks/nta_recent_sales_summary.csv",
+      "domain": "sales_benchmarks",
+      "bytes": 55986,
+      "sha256": "31371688241462832ef23665a4ccef2b55bff78bffb6a4f38526f82b5fa3b4cc",
+      "license": "CC0-1.0",
+      "columns": [
+        "borough",
+        "borough_name",
+        "nta2020",
+        "property_type",
+        "sale_count",
+        "min_sale_price",
+        "p25_sale_price",
+        "median_sale_price",
+        "p75_sale_price",
+        "median_year_built",
+        "median_effective_rate"
+      ],
+      "rows": 714
+    },
+    {
+      "path": "datasets/tax_and_budget/albany_drain.json",
+      "domain": "tax_and_budget",
+      "bytes": 2132,
+      "sha256": "7c50d2cba4184ef7fd40de78468a2d9f814f6074d7849b2cef70271861fadbf8",
+      "license": "CC0-1.0",
+      "top_level": [
+        "attribution_method",
+        "equivalency_cards",
+        "fiscal_year",
+        "net_transfer",
+        "nyc_contribution_to_state",
+        "source",
+        "source_url",
+        "state_expenditure_in_nyc"
+      ]
+    },
+    {
+      "path": "datasets/tax_and_budget/borough_property_summary.csv",
+      "domain": "tax_and_budget",
+      "bytes": 2882,
+      "sha256": "21407e8ea6b78fac3e36cb583ff8d57a45be09a7973755cd5eaae8cfcf303bea",
+      "license": "CC0-1.0",
+      "columns": [
+        "borough",
+        "borough_name",
+        "property_type",
+        "parcel_count",
+        "total_units",
+        "total_market_value",
+        "total_assessed_value",
+        "total_net_tax",
+        "total_abatement_amount",
+        "weighted_effective_rate",
+        "median_effective_rate"
+      ],
+      "rows": 30
+    },
+    {
+      "path": "datasets/tax_and_budget/condo_index.json",
+      "domain": "tax_and_budget",
+      "bytes": 132687,
+      "sha256": "6b680265c159eedf8fb5b09717695d53be06894e8d06b28c29dd562f7919c84d",
+      "license": "CC0-1.0",
+      "top_level": [
+        "buildings",
+        "citywide_avg_effective_rate",
+        "fiscal_year",
+        "generated_date",
+        "headline_total_subsidy"
+      ]
+    },
+    {
+      "path": "datasets/tax_and_budget/lottery_pairs.json",
+      "domain": "tax_and_budget",
+      "bytes": 44051,
+      "sha256": "88fc4048936b4116db07f4c2508f44f1dbc529bff75d68d554772a5908408d30",
+      "license": "CC0-1.0",
+      "top_level": "array[51]"
+    },
+    {
+      "path": "datasets/tax_and_budget/nta_tax_burden.csv",
+      "domain": "tax_and_budget",
+      "bytes": 21157,
+      "sha256": "1ffd357f667913d5ef5ac2e6963d7590b3445c18b818b6052b6bde7c97a6794e",
+      "license": "CC0-1.0",
+      "columns": [
+        "nta2020",
+        "borough",
+        "borough_name",
+        "parcel_count",
+        "class1_median_eff_rate",
+        "class2_median_eff_rate",
+        "median_monthly_tax_per_unit",
+        "abated_parcels",
+        "total_abatement_usd",
+        "tract_median_household_income",
+        "tract_median_gross_rent",
+        "pct_renter"
+      ],
+      "rows": 259
+    },
+    {
+      "path": "datasets/tax_and_budget/replay_stats.json",
+      "domain": "tax_and_budget",
+      "bytes": 854,
+      "sha256": "0cd44997c18ceff7ae0e703089d9e3570c0ff6d833e482315d4817dee6bc69cc",
+      "license": "CC0-1.0",
+      "top_level": "array[4]"
+    },
+    {
+      "path": "datasets/tax_and_budget/tax_class_summary.csv",
+      "domain": "tax_and_budget",
+      "bytes": 863,
+      "sha256": "3ac8a88eb6153c418ca13d1756d2366784a7b988e85606edc50a8497a8e0c34b",
+      "license": "CC0-1.0",
+      "columns": [
+        "taxclass",
+        "parcel_count",
+        "total_units",
+        "total_market_value",
+        "total_assessed_value",
+        "total_taxable_assessed",
+        "total_net_tax",
+        "total_abatement_amount",
+        "weighted_effective_rate",
+        "median_effective_rate",
+        "median_monthly_tax_per_unit"
+      ],
+      "rows": 7
+    },
+    {
+      "path": "datasets/tax_prep_and_aid/resources.json",
+      "domain": "tax_prep_and_aid",
+      "bytes": 93013,
+      "sha256": "f1cf8b393f05a4081762d4774e5957bf57bac6ab780cefd123a4f1c208d368dc",
+      "license": "CC0-1.0",
+      "top_level": [
+        "meta",
+        "resources"
+      ]
+    },
+    {
+      "path": "datasets/tax_prep_and_aid/vita_sites.csv",
+      "domain": "tax_prep_and_aid",
+      "bytes": 65085,
+      "sha256": "1ab0c44a86512b4b3641616f1eaae1a60102adf89c9e152b809950ddb42fae07",
+      "license": "CC0-1.0",
+      "columns": [
+        "site_key",
+        "status",
+        "provider",
+        "site_name",
+        "address",
+        "borough",
+        "zip",
+        "phone",
+        "website",
+        "income_limit",
+        "languages",
+        "itin",
+        "self_employed",
+        "amended_return",
+        "prior_year",
+        "aarp",
+        "appointment_or_walk_in",
+        "open_date",
+        "close_date",
+        "ada_accessible",
+        "bbl",
+        "nta",
+        "latitude",
+        "longitude"
+      ],
+      "rows": 184
+    },
+    {
+      "path": "datasets/tax_prep_and_aid/vita_sites.json",
+      "domain": "tax_prep_and_aid",
+      "bytes": 142369,
+      "sha256": "8c24e1e9c13c0bc29d64e5683578dd5de74fe49159dab2922618e9cb5e59136a",
+      "license": "CC0-1.0",
+      "top_level": "array[184]"
+    }
+  ]
+}

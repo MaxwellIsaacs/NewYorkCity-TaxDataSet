@@ -1,0 +1,67 @@
+# nyc-civic-data
+
+Open NYC civic data, shared normalizers, and the ETL that rebuilds all of it. This is the data layer behind [Paper Route NYC](https://paperroute.nyc): property taxes, rental housing enforcement, sales benchmarks, tax-aid intake, statute graphs and commuter rail feeds, joined on the same keys.
+
+Formerly `NewYorkCity-TaxDataSet`. Datasets are `CC0-1.0`. Code is `AGPL-3.0-or-later`.
+
+## What is in here
+
+| Domain | Where | What |
+| --- | --- | --- |
+| Property tax and budget | `datasets/tax_and_budget/`, `module3.sqlite` (Git LFS) | 1,101,373 FY2026 parcels, tax class and borough rollups, neighborhood tax burden, the NYC-to-Albany fiscal drain, subsidized condo index, matched-value pairs |
+| Housing enforcement | `datasets/housing/`, `etl/housing/` | HPD, DOB, OATH, ACRIS, evictions, 311 and campaign finance pipeline, borough rollups |
+| Tax x housing crossover | `datasets/crossover/` | Neighborhood joins of tax rate against violation load, abated buildings with heavy violations, harassment findings |
+| Sales benchmarks | `datasets/sales_benchmarks/` | Median sale price and effective tax rate by borough, property type and neighborhood |
+| Tax law | `etl/tax_law/` | Deterministic NY statute parser and cross-reference graph |
+| Tax prep and aid | `etl/tax_prep/` | Free tax prep site fetcher and resource matcher |
+| Transit | `etl/transit/` | LIRR and Metro-North GTFS-RT decoding |
+
+Every committed extract is listed with columns, row counts and checksums in [`site/catalog.json`](site/catalog.json).
+
+## Quick start
+
+```bash
+git clone <this repo> && cd nyc-civic-data
+make test                      # pytest: normalizers plus dataset invariants
+python3 -c "import csv; print(next(csv.DictReader(open('datasets/tax_and_budget/tax_class_summary.csv'))))"
+git lfs pull                   # optional: the 1.1M-parcel SQLite database
+```
+
+Normalizers need no dependencies:
+
+```python
+from nyc_civic import normalize_bbl, normalize_nyc_address, parse_ny_citation
+normalize_bbl("1002340056.0")                    # '1002340056'
+normalize_nyc_address("45 West 13th Street")     # '45 W 13 ST'
+str(parse_ny_citation("RPTL section 421-a(2)(b)"))  # 'NYS-RPTL §421-a(2)(b)'
+```
+
+`pkg/nyc_civic/address.ts` is the same address normalizer for TypeScript. The two are kept in lockstep.
+
+## Rebuild
+
+| Command | Effect |
+| --- | --- |
+| `make test` | Run the test suite |
+| `make subsets` | Regenerate `datasets/crossover/` and sales extracts from the SQLite database |
+| `make catalog` | Regenerate `site/catalog.json` |
+| `make tax-roll` | Run the five-stage FY2026 tax roll pipeline (needs `pip install .[etl]`) |
+
+## Docs
+
+- [Architecture](docs/ARCHITECTURE.md): the ETL DAG, join key graph and layer boundaries
+- [Sourcing and provenance](docs/SOURCING_AND_PROVENANCE.md): every upstream feed, identifier and known gotcha
+- [Legal and privacy](docs/LEGAL_AND_PRIVACY.md): what is published, what is redacted, takedown workflow
+
+## Privacy
+
+No tenant or complainant identity and no natural-person owner name is committed. Building tables carry `is_corporate_owner` instead of owner strings. `tests/test_datasets.py` enforces this.
+
+## Known data caveats
+
+- `has_421a` is `0` on every row of the source database. Use `total_abatement_amount > 0` for abatements, and `has_j51` to separate J-51 from the rest.
+- `total_heat_complaints` is `0` across `datasets/housing/borough_housing_summary.csv`. Treat it as not populated, not as zero complaints.
+
+## Citing
+
+See [`CITATION.cff`](CITATION.cff). Please cite the upstream agencies as well.

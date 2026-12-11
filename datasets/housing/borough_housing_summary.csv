@@ -1,0 +1,6 @@
+borough,borough_name,matched_buildings,buildings_with_open_bc,total_open_bc,total_open_c,total_all_violations,total_hpd_litigations,buildings_with_harassment_finding,total_harassment_findings,total_heat_complaints
+1,Manhattan,143127,16266,307807,97278,2061186,43867,507,630,0
+2,Bronx,91765,18840,459888,160396,3223080,73541,1892,2453,0
+3,Brooklyn,301152,51796,759875,213683,4081031,74126,1434,1621,0
+4,Queens,323455,28753,303204,79109,1295203,36906,2227,2762,0
+5,Staten Island,8706,3957,45636,8452,179062,4609,133,152,0

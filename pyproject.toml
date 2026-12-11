@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nyc-civic-data"
+version = "1.0.0"
+description = "Unified Paper Route NYC open civic data, BBL/address/statute standard library, and reproducible ETL pipelines."
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+etl = [
+    "httpx>=0.27,<1.0",
+    "numpy>=1.26,<3.0",
+    "openpyxl>=3.1,<4.0",
+    "pandas>=2.1,<3.0",
+    "psycopg[binary]>=3.1,<4.0",
+    "pyarrow>=14.0,<20.0",
+    "pyyaml>=6.0,<7.0",
+    "requests>=2.31,<3.0",
+    "tqdm>=4.66,<5.0",
+]
+dev = [
+    "pytest>=7.4",
+]
+
+[tool.setuptools]
+package-dir = { "" = "pkg" }
+packages = ["nyc_civic"]
+
+[tool.setuptools.package-data]
+nyc_civic = ["address.ts", "py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["pkg"]
+testpaths = ["tests"]

@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "nyc-civic-data: Paper Route NYC Open Data Catalog, Subsets, and ETL Pipelines"
+message: "If you use these datasets, normalizers, or ETL pipelines in reporting, policy briefs, or academic research, please cite this repository and the upstream NYC, NYS, and federal agency sources."
+type: dataset
+authors:
+  - family-names: "Isaacs"
+    given-names: "Maxwell"
+    affiliation: "Paper Route NYC"
+  - name: "Paper Route NYC"
+    website: "https://paperroute.nyc"
+repository-code: "https://github.com/MaxwellIsaacs/nyc-civic-data"
+url: "https://data.paperroute.nyc"
+abstract: >-
+  Unified open-data catalog, curated subset archive, and reproducible ETL
+  monorepo for Paper Route NYC, linking New York City FY2026 property tax
+  assessments (1.10M parcels), 20-dataset rental housing enforcement records
+  (153.6M provenance-tracked facts), BBL-level tax-and-housing crossover
+  findings, public residential sales benchmarks, multilingual VITA tax-aid
+  intake mappings, New York statutory tax and housing cross-reference graphs,
+  1975-to-2033 municipal fiscal control ledgers, and regional commuter rail
+  GTFS-RT telemetry.
+keywords:
+  - "New York City"
+  - "civic data"
+  - "property tax"
+  - "housing enforcement"
+  - "HPD violations"
+  - "RPTL"
+  - "PLUTO"
+  - "DOF RPAD"
+  - "VITA"
+  - "investigative journalism"
+license: "AGPL-3.0-or-later"
+license-url: "https://www.gnu.org/licenses/agpl-3.0.html"
+version: "2026.12"
+date-released: "2026-12-10"

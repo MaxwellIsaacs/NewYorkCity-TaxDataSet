@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.staging_mirror/
+etl/*/data/raw/
+etl/*/data/intermediate/
+etl/*/output/*.sqlite
+etl/*/output/*.db

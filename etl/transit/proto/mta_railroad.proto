@@ -1,0 +1,20 @@
+// MTA railroad (LIRR, Metro-North) extension to GTFS-realtime.
+// Written from the wire format observed on 2026-11-24 (docs/spec.md §2.1),
+// not copied from an MTA source: field 1005 on TripUpdate.StopTimeUpdate,
+// sub-field 1 = track, sub-field 2 = trainStatus.
+syntax = "proto2";
+
+package transit_realtime;
+
+import "gtfs-realtime.proto";
+
+option go_package = "lirr-archiver/internal/gtfsrt/pb";
+
+message MtaRailroadStopTimeUpdate {
+  optional string track = 1;
+  optional string trainStatus = 2;
+}
+
+extend TripUpdate.StopTimeUpdate {
+  optional MtaRailroadStopTimeUpdate mta_railroad_stop_time_update = 1005;
+}

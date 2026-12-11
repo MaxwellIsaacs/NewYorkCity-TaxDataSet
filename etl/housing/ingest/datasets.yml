@@ -1,0 +1,304 @@
+# ratemylandlord-data — canonical dataset registry (spec §4).
+#
+# This file is written once (task 2.a) and only READ by later tasks. Do not
+# restructure it; phase-3 ingest tasks may refine values (e.g. caveats) but
+# the key schema below is fixed.
+#
+# Keys per entry
+# --------------
+#   slug              our canonical dataset slug (unique; spec §4 column 1)
+#   name              human-readable upstream name
+#   socrata_id        NYC Open Data 4x4 id, OR null when `source` is set
+#   source            non-Socrata origin: dcp_release (pluto) | cfb_bulk
+#   loader            nycdb (default) | socrata_direct | custom
+#                       nycdb          -> vendored nycdb Dataset loader
+#                       socrata_direct -> generic Socrata CSV export download
+#                                         (honors socrata_where)
+#                       custom         -> ingest/<slug>.py module (phase 3);
+#                                         fails gracefully until it exists
+#   nycdb_dataset     name of the nycdb dataset that loads this slug, when it
+#                     differs from the slug (nycdb loader only)
+#   nycdb_table       raw destination table (public schema). For loader=nycdb
+#                     it is the nycdb-owned table; for loader=socrata_direct
+#                     it is the table the generic loader creates; null where
+#                     ingest is custom (the custom module owns its tables).
+#   refresh_cadence   daily | weekly | monthly (poll cadence per upstream)
+#   caveats           free text; surfaced downstream as app.dataset_caveats
+#   socrata_where     optional server-side $where filter for direct loads
+#   verify_id_at_ingest  optional; probe Socrata metadata for the id before
+#                        loading and abort (BLOCKED) if it is gone
+#
+# Raw nycdb tables are loader-owned: nothing outside the loaders may create
+# or alter them. All `app.*` DDL belongs to the migrations (task 2.b).
+
+datasets:
+  - slug: hpd_registrations
+    name: HPD Multiple Dwelling Registrations
+    socrata_id: tesw-yqqr
+    loader: nycdb
+    nycdb_dataset: hpd_registrations
+    nycdb_table: hpd_registrations
+    refresh_cadence: daily
+    caveats: >-
+      Self-reported by owners; registrations expire and lapsed registrations
+      are common. The nycdb hpd_registrations dataset also loads hpd_contacts
+      and builds derived helper tables/functions.
+
+  - slug: hpd_contacts
+    name: HPD Registration Contacts
+    socrata_id: feu5-w2e2
+    loader: nycdb
+    nycdb_dataset: hpd_registrations
+    nycdb_table: hpd_contacts
+    refresh_cadence: daily
+    caveats: >-
+      LLC-piercing table; join to registrations on registrationid.
+      Self-reported: the Head Officer may be a site manager or attorney
+      rather than the beneficial owner. Loaded as part of the nycdb
+      hpd_registrations dataset (one download covers both slugs).
+
+  - slug: hpd_violations
+    name: HPD Housing Maintenance Code Violations
+    socrata_id: wvxf-dwi5
+    loader: nycdb
+    nycdb_dataset: hpd_violations
+    nycdb_table: hpd_violations
+    refresh_cadence: daily
+    caveats: >-
+      Classes A/B/C/I; class I (vacate/HLD orders) is often missed in naive
+      counts. Open/close status lags inspection reality.
+
+  - slug: hpd_complaints
+    name: HPD Complaints
+    socrata_id: ygpa-z7cr
+    loader: nycdb
+    nycdb_dataset: hpd_complaints
+    nycdb_table: hpd_complaints_and_problems
+    refresh_cadence: monthly
+    caveats: >-
+      Spec listed uwyv-629c, which upstream has retired (the views API now
+      returns authentication_required); HPD replaced it with the combined
+      "Complaints and Problems" dataset ygpa-z7cr, which nycdb 0.4.1 loads
+      into hpd_complaints_and_problems. Complaint-level rows must be
+      de-duplicated by complaintid when projecting.
+
+  - slug: hpd_complaint_problems
+    name: HPD Complaint Problems
+    socrata_id: ygpa-z7cr
+    loader: nycdb
+    nycdb_dataset: hpd_complaints
+    nycdb_table: hpd_complaints_and_problems
+    refresh_cadence: monthly
+    caveats: >-
+      Spec listed a2nx-4u46, which upstream has retired (authentication
+      required); problem rows now live in the combined ygpa-z7cr dataset
+      (one row per problem, keyed problemid, join to complaints via
+      complaintid). Shares its raw table and download with hpd_complaints.
+
+  - slug: hpd_litigations
+    name: HPD Housing Litigations
+    socrata_id: 59kj-x8nc
+    loader: nycdb
+    nycdb_dataset: hpd_litigations
+    nycdb_table: hpd_litigations
+    refresh_cadence: daily
+    caveats: >-
+      HPD-initiated cases only (heat, repair orders, 7A); tenant-initiated HP
+      actions are not in this dataset.
+
+  - slug: dob_violations
+    name: DOB Violations
+    socrata_id: 3h2n-5cm9
+    loader: nycdb
+    nycdb_dataset: dob_violations
+    nycdb_table: dob_violations
+    refresh_cadence: daily
+    caveats: >-
+      BIS-era violations; device numbers and dispositions are free-text and
+      inconsistent. ECB-adjudicated violations live in dob_ecb.
+
+  - slug: dob_ecb
+    name: DOB ECB Violations
+    socrata_id: 6bgk-3dad
+    loader: nycdb
+    nycdb_dataset: ecb_violations
+    nycdb_table: ecb_violations
+    refresh_cadence: daily
+    caveats: >-
+      OATH/ECB-adjudicated DOB violations; penalties here, hearings in the
+      OATH datasets. nycdb names this dataset ecb_violations.
+
+  - slug: dob_complaints
+    name: DOB Complaints Received
+    socrata_id: eabe-havv
+    loader: nycdb
+    nycdb_dataset: dob_complaints
+    nycdb_table: dob_complaints
+    refresh_cadence: daily
+    caveats: >-
+      No BBL column upstream (house number/street/BIN only); complaint
+      category codes need the DOB lookup table to be human-readable.
+
+  - slug: oath_hearings
+    name: OATH Hearings Division Case Status
+    socrata_id: rjte-hkhv
+    loader: nycdb
+    nycdb_dataset: oath_hearings
+    nycdb_table: oath_hearings
+    refresh_cadence: daily
+    caveats: >-
+      Spec id rjte-hkhv is upstream-titled "Oath ECB Hearings", a filtered
+      view of the full case-status dataset jz4z-kudi that the nycdb
+      oath_hearings loader actually downloads (both update in lockstep).
+      Respondent names are unnormalized free text.
+
+  - slug: oath_ecb
+    name: OATH ECB Hearings
+    socrata_id: a3tu-zh2h
+    loader: socrata_direct
+    nycdb_table: oath_ecb_hearings
+    refresh_cadence: daily
+    caveats: >-
+      Cross-agency ECB hearing results; a filtered view of the same OATH
+      case-status family as jz4z-kudi/rjte-hkhv. Not covered by nycdb, so it
+      is loaded via the generic Socrata CSV path (all-text columns; typing is
+      applied downstream).
+
+  - slug: acris_master
+    name: ACRIS Real Property Master
+    socrata_id: bnx9-e6tj
+    loader: nycdb
+    nycdb_dataset: acris
+    nycdb_table: real_property_master
+    refresh_cadence: weekly
+    caveats: >-
+      Loading via nycdb pulls the entire ACRIS family (15 files, tens of GB;
+      real + personal property + code tables) in one run. Richmond County
+      (Staten Island) is NOT in ACRIS — surface the excluded_richmond_county
+      sentinel instead of empty results.
+
+  - slug: acris_legals
+    name: ACRIS Real Property Legals
+    socrata_id: 8h5j-fqxa
+    loader: nycdb
+    nycdb_dataset: acris
+    nycdb_table: real_property_legals
+    refresh_cadence: weekly
+    caveats: >-
+      BBL lives here, not on master; join on documentid. Shares the nycdb
+      acris download with the other acris_* slugs. No Richmond County.
+
+  - slug: acris_parties
+    name: ACRIS Real Property Parties
+    socrata_id: 636b-3b5g
+    loader: nycdb
+    nycdb_dataset: acris
+    nycdb_table: real_property_parties
+    refresh_cadence: weekly
+    verify_id_at_ingest: true
+    caveats: >-
+      Party type semantics depend on doc_type (party 1 = grantor/seller/
+      borrower, party 2 = grantee/buyer/lender). Verify the Socrata id still
+      resolves before every ingest (verify_id_at_ingest); if it is gone the
+      run is BLOCKED. No Richmond County.
+
+  - slug: acris_mortgages
+    name: ACRIS Mortgages
+    socrata_id: qjp4-ri2f
+    loader: socrata_direct
+    nycdb_table: acris_mortgages
+    refresh_cadence: weekly
+    caveats: >-
+      Upstream filtered view of the ACRIS master limited to mortgage document
+      classes; not part of nycdb's acris dataset, so loaded via the generic
+      Socrata CSV path. Mortgage amounts are on the master document row;
+      lender parties come from acris_parties. No Richmond County.
+
+  - slug: dof_rpad
+    name: DOF Property Valuation and Assessment Data (RPAD)
+    socrata_id: 8y4t-faws
+    loader: nycdb
+    nycdb_dataset: dof_property_valuation_and_assessments
+    nycdb_table: dof_property_valuation_and_assessments
+    refresh_cadence: monthly
+    caveats: >-
+      yjxr-fw8i is frozen — never use it; 8y4t-faws is the live tax classes
+      1-4 dataset. Upstream refreshes on the assessment-roll cycle (tentative
+      January, final May, plus corrections), so monthly polling is ample.
+      Exemption codes need the DOF exemption code lookup to compute $/yr.
+
+  - slug: pluto
+    name: PLUTO (Primary Land Use Tax Lot Output)
+    socrata_id: null
+    source: dcp_release
+    loader: custom
+    nycdb_table: null
+    refresh_cadence: monthly
+    caveats: >-
+      Quarterly versioned DCP release, not a live Socrata feed; the custom
+      ingest (phase 3) must discover the latest 2025 quarterly release from
+      the DCP release page. nycdb's pluto_latest dataset exists as a
+      fallback. Lot-level only; condo BBLs need the billing-BBL convention.
+
+  - slug: marshals_evictions
+    name: Marshals Evictions
+    socrata_id: 6z8x-wfk4
+    loader: custom
+    nycdb_table: null
+    refresh_cadence: daily
+    caveats: >-
+      Tenant names redacted at source — never attempt to recover them.
+      Custom ingest (phase 3) geocodes the eviction address column to BBL
+      via the local geocoder (task 1.c) at load time. nycdb's
+      marshal_evictions dataset pulls JustFix mirrors, not this Socrata id,
+      so it is not used.
+
+  - slug: 311_housing
+    name: 311 Service Requests (housing complaint types only)
+    socrata_id: erm2-nwe9
+    loader: socrata_direct
+    nycdb_table: nyc_311_housing
+    refresh_cadence: daily
+    # Canonical housing complaint-type filter (spec §2.e) — preserved
+    # verbatim; every loader of this dataset must apply it server-side.
+    complaint_type_filter:
+      - Heat/Hot Water
+      - Plumbing
+      - Unsanitary Condition
+      - General Construction
+      - Paint/Plaster
+      - Electrical
+      - Door/Window
+      - Flooring/Stairs
+      - Safety
+      - Water Leak
+      - Mold
+      - Rodent
+    # upper(): upstream stores HPD-routed types in UPPERCASE for most rows
+    # ("HEAT/HOT WATER" 1.6M rows vs "Heat/Hot Water" 1.8K as of 2026-06);
+    # a literal title-case IN-filter would silently drop ~3.7M rows.
+    socrata_where: >-
+      upper(complaint_type) in ('HEAT/HOT WATER', 'PLUMBING', 'UNSANITARY
+      CONDITION', 'GENERAL CONSTRUCTION', 'PAINT/PLASTER', 'ELECTRICAL',
+      'DOOR/WINDOW', 'FLOORING/STAIRS', 'SAFETY', 'WATER LEAK', 'MOLD',
+      'RODENT')
+    caveats: >-
+      NEVER ingest the unfiltered dataset — filter to the housing complaint
+      types above at the server via socrata_where. Upstream complaint_type
+      casing is inconsistent (mostly UPPERCASE, some Title Case), hence the
+      upper() in the filter. Even filtered this is several million rows;
+      phase 3 owns converting the raw table to monthly partitions.
+      Complaint resolution text is free-form.
+
+  - slug: cfb_donations
+    name: NYC CFB Follow the Money (campaign contributions)
+    socrata_id: null
+    source: cfb_bulk
+    loader: custom
+    nycdb_table: null
+    refresh_cadence: monthly
+    caveats: >-
+      Bulk CSVs from nyccfb.info, by election cycle; the custom ingest
+      (phase 3) lists available cycles and pulls the most recent 4. Donor
+      addresses are withheld by CFB — do not attempt to derive them. Donor
+      names normalize into app.person candidates only.

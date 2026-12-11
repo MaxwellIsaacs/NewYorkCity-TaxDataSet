@@ -1,0 +1,570 @@
+"""
+Stage 2: Clean & normalize all datasets.
+
+Reads raw data from Stage 1, normalizes BBLs, cleans fields,
+and writes Parquet files to data/intermediate/.
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import pandas as pd
+
+from . import config
+from .utils import normalize_bbl, normalize_bble
+
+logger = logging.getLogger("whopaystaxes.stage2")
+
+
+def _read_csv(path: Path, **kwargs) -> pd.DataFrame:
+    """Read CSV and lowercase all column names for consistency."""
+    df = pd.read_csv(path, dtype=str, low_memory=False, **kwargs)
+    df.columns = [c.lower().strip() for c in df.columns]
+    return df
+
+
+def _to_numeric(series: pd.Series, default=0) -> pd.Series:
+    """Convert to numeric, filling bad values with default."""
+    return pd.to_numeric(series, errors="coerce").fillna(default)
+
+
+def _write_parquet(df: pd.DataFrame, name: str) -> Path:
+    """Write DataFrame to intermediate parquet file."""
+    dest = config.INTERMEDIATE_DIR / f"{name}.parquet"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(dest, index=False, engine="pyarrow")
+    logger.info(f"[{name}] Wrote {len(df):,} rows to {dest}")
+    return dest
+
+
+def clean_pvad(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean PVAD: normalize BBL, drop invalid rows, parse addresses.
+    Output: bbl, taxclass, cur_actual_assessed, cur_taxable_assessed,
+            cur_market_total, cur_exempt_total, owner, bldg_class,
+            full_address, zip, borough, units, coop_apts, coop_num,
+            year_built, gross_sqft, land_area, num_bldgs, condo_no
+    """
+    raw_path = config.RAW_DIR / "pvad" / fiscal_year / "pvad.csv"
+    logger.info(f"[pvad] Reading {raw_path}")
+    df = _read_csv(raw_path)
+    initial_count = len(df)
+    logger.info(f"[pvad] Raw rows: {initial_count:,}")
+
+    # Filter to a SINGLE assessment roll (YEAR, PERIOD). The raw extract mixes
+    # multiple roll years (2023-2027 observed); deduping across them keeps an
+    # arbitrary vintage per BBL and silently blends assessment years under one
+    # fiscal-year label. Pin the roll in config.PVAD_ROLL, or the most complete
+    # roll is auto-selected with a loud warning.
+    if "year" in df.columns and "period" in df.columns:
+        year_s = df["year"].astype(str).str.strip()
+        period_s = df["period"].astype(str).str.strip()
+        counts = df.groupby([year_s, period_s]).size().sort_values(ascending=False)
+        logger.info(f"[pvad] Roll (year, period) row counts:\n{counts.to_string()}")
+        roll = getattr(config, "PVAD_ROLL", None)
+        if roll is None:
+            roll = counts.index[0]
+            logger.warning(
+                f"[pvad] config.PVAD_ROLL not pinned — auto-selected most complete "
+                f"roll (year={roll[0]}, period={roll[1]}). VERIFY this matches the "
+                f"fiscal year being published before publishing anything."
+            )
+        mask = (year_s == str(roll[0])) & (period_s == str(roll[1]))
+        df = df[mask]
+        logger.info(f"[pvad] Filtered to roll {roll}: {len(df):,} rows")
+        if len(df) < 900_000:
+            raise ValueError(
+                f"PVAD roll {roll} has only {len(df):,} rows — not a complete "
+                f"citywide roll. Pick a different roll or re-download."
+            )
+
+    # Drop rows where taxclass is null
+    df = df.dropna(subset=["curtaxclass"])
+    logger.info(f"[pvad] After dropping null taxclass: {len(df):,} (dropped {initial_count - len(df):,})")
+
+    # Normalize taxclass to lowercase
+    df["curtaxclass"] = df["curtaxclass"].str.strip().str.lower()
+
+    # Keep only valid tax classes
+    valid_classes = {"1", "2", "2a", "2b", "2c", "3", "4"}
+    mask = df["curtaxclass"].isin(valid_classes)
+    dropped_class = (~mask).sum()
+    df = df[mask]
+    logger.info(f"[pvad] After filtering to valid tax classes: {len(df):,} (dropped {dropped_class:,})")
+
+    # Drop rows where market total is 0 or null
+    df["curmkttot"] = _to_numeric(df["curmkttot"], default=0)
+    mask = df["curmkttot"] > 0
+    dropped_mv = (~mask).sum()
+    df = df[mask]
+    logger.info(f"[pvad] After dropping zero/null market value: {len(df):,} (dropped {dropped_mv:,})")
+
+    # Normalize BBL from PARID (which is the BBLE field)
+    df["bbl"] = df["parid"].apply(lambda x: normalize_bble(str(x)[:10]))
+
+    # Parse address
+    def _make_address(row):
+        lo_raw = row.get("housenum_lo", "")
+        hi_raw = row.get("housenum_hi", "")
+        st_raw = row.get("street_name", "")
+        lo = "" if pd.isna(lo_raw) else str(lo_raw).strip()
+        hi = "" if pd.isna(hi_raw) else str(hi_raw).strip()
+        street = "" if pd.isna(st_raw) else str(st_raw).strip()
+        if hi and hi != lo:
+            return f"{lo}-{hi} {street}".strip()
+        return f"{lo} {street}".strip()
+
+    df["full_address"] = df.apply(_make_address, axis=1)
+
+    # Convert numeric columns
+    for col in ["curacttot", "curtxbtot", "curactextot", "gross_sqft", "land_area"]:
+        if col in df.columns:
+            df[col] = _to_numeric(df[col], default=0)
+
+    for col in ["units", "coop_apts", "num_bldgs", "yrbuilt"]:
+        if col in df.columns:
+            df[col] = _to_numeric(df[col], default=0).astype(int)
+
+    # Build output
+    out = pd.DataFrame({
+        "bbl": df["bbl"],
+        "taxclass": df["curtaxclass"],
+        "cur_actual_assessed": df["curacttot"],
+        "cur_taxable_assessed": df["curtxbtot"],
+        "cur_market_total": df["curmkttot"],
+        "cur_exempt_total": df.get("curactextot", 0),
+        "owner": df.get("owner", "").fillna(""),
+        "bldg_class": df.get("bldg_class", "").fillna(""),
+        "full_address": df["full_address"],
+        "zip": df.get("zip_code", "").fillna(""),
+        "borough": _to_numeric(df["boro"], default=0).astype(int),
+        "units": df.get("units", 0),
+        "coop_apts": df.get("coop_apts", 0),
+        "coop_num": df.get("coop_num", "").fillna(""),
+        "year_built": df.get("yrbuilt", 0),
+        "gross_sqft": df.get("gross_sqft", 0),
+        "land_area": df.get("land_area", 0),
+        "num_bldgs": df.get("num_bldgs", 0),
+        "condo_no": df.get("condo_number", "").fillna(""),
+    })
+
+    # Deduplicate: keep first occurrence of each BBL
+    # PVAD can have multiple records per BBL (different periods/roll sections)
+    before_dedup = len(out)
+    out = out.drop_duplicates(subset=["bbl"], keep="first")
+    logger.info(f"[pvad] After dedup: {len(out):,} (dropped {before_dedup - len(out):,} dupes)")
+
+    _write_parquet(out, "pvad_clean")
+    return out
+
+
+def clean_pluto(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean PLUTO: normalize BBL, drop unmappable rows.
+    Output: bbl, units_res, units_total, res_area, com_area, bldg_area,
+            latitude, longitude, year_built, condo_no, bldg_class, address,
+            zip_code, borough, cd, ct2020, nta2020, cb2020
+    """
+    raw_path = config.RAW_DIR / "pluto" / fiscal_year / "pluto.csv"
+    logger.info(f"[pluto] Reading {raw_path}")
+    df = _read_csv(raw_path)
+    initial_count = len(df)
+    logger.info(f"[pluto] Raw rows: {initial_count:,}")
+
+    # Drop rows where BBL is null
+    df = df.dropna(subset=["bbl"])
+    logger.info(f"[pluto] After dropping null BBL: {len(df):,}")
+
+    # Normalize BBL
+    df["bbl"] = df["bbl"].apply(lambda x: normalize_bble(str(x).split(".")[0]))
+
+    # Convert lat/lng
+    df["latitude"] = _to_numeric(df.get("latitude", pd.Series(dtype=str)), default=0)
+    df["longitude"] = _to_numeric(df.get("longitude", pd.Series(dtype=str)), default=0)
+
+    # Drop rows where lat/lng is 0 or null (unmappable)
+    mask = (df["latitude"] != 0) & (df["longitude"] != 0)
+    dropped_geo = (~mask).sum()
+    df = df[mask]
+    logger.info(f"[pluto] After dropping zero lat/lng: {len(df):,} (dropped {dropped_geo:,})")
+
+    # Convert numeric fields
+    for col in ["unitsres", "unitstotal", "resarea", "comarea", "bldgarea"]:
+        if col in df.columns:
+            df[col] = _to_numeric(df[col], default=0).astype(int)
+
+    df["yearbuilt"] = _to_numeric(df.get("yearbuilt", pd.Series(dtype=str)), default=0).astype(int)
+
+    # Helper to safely get column or empty series
+    def _col(name, default=""):
+        if name in df.columns:
+            return df[name].fillna(default)
+        return pd.Series(default, index=df.index)
+
+    # Extract ct2020 from bct2020 (format: borough+tract, e.g. "1000100")
+    # Remove the leading borough digit to get just the 6-digit census tract
+    ct2020 = _col("bct2020", "")
+    if "bct2020" in df.columns:
+        ct2020 = df["bct2020"].fillna("").astype(str).str[1:]  # Strip borough prefix
+
+    out = pd.DataFrame({
+        "bbl": df["bbl"],
+        "units_res": df.get("unitsres", pd.Series(0, index=df.index)),
+        "units_total": df.get("unitstotal", pd.Series(0, index=df.index)),
+        "res_area": df.get("resarea", pd.Series(0, index=df.index)),
+        "com_area": df.get("comarea", pd.Series(0, index=df.index)),
+        "bldg_area": df.get("bldgarea", pd.Series(0, index=df.index)),
+        "latitude": df["latitude"],
+        "longitude": df["longitude"],
+        "year_built": df.get("yearbuilt", pd.Series(0, index=df.index)),
+        "condo_no": _col("condono"),
+        "bldg_class": _col("bldgclass"),
+        "address": _col("address"),
+        "zip_code": _col("postcode", _col("zipcode")),
+        "borough": _col("borough"),
+        "cd": _col("community board", _col("cd")),
+        "ct2020": ct2020,
+        "nta2020": _col("nta2020"),
+        "cb2020": _col("bctcb2020", _col("cb2020")),
+    })
+
+    out = out.drop_duplicates(subset=["bbl"], keep="first")
+    _write_parquet(out, "pluto_clean")
+    return out
+
+
+def clean_hpd(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean HPD registrations: construct BBL, deduplicate.
+    Output: bbl, building_id, registration_id
+    """
+    raw_path = config.RAW_DIR / "hpd" / fiscal_year / "hpd_registrations.csv"
+    logger.info(f"[hpd] Reading {raw_path}")
+    df = _read_csv(raw_path)
+    initial_count = len(df)
+    logger.info(f"[hpd] Raw rows: {initial_count:,}")
+
+    # Construct BBL from BoroID, Block, Lot
+    df["bbl"] = df.apply(
+        lambda r: normalize_bbl(r["boroid"], r["block"], r["lot"]),
+        axis=1,
+    )
+
+    # Parse registration date for dedup
+    df["last_reg_date"] = pd.to_datetime(
+        df["lastregistrationdate"], errors="coerce"
+    )
+
+    # Keep most recent active registration per BBL
+    df = df.sort_values("last_reg_date", ascending=False)
+    df = df.drop_duplicates(subset=["bbl"], keep="first")
+    logger.info(f"[hpd] After dedup: {len(df):,} (dropped {initial_count - len(df):,})")
+
+    out = pd.DataFrame({
+        "bbl": df["bbl"],
+        "building_id": df.get("buildingid", "").fillna(""),
+        "registration_id": df.get("registrationid", "").fillna(""),
+    })
+
+    _write_parquet(out, "hpd_clean")
+    return out
+
+
+def clean_hpd_buildings(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean HPD Buildings (kj4p-ruqc): legal class A unit counts per tax lot.
+    Output: bbl, hpd_units (sum of legalclassa across active buildings on the lot)
+    """
+    raw_path = config.RAW_DIR / "hpd_buildings" / fiscal_year / "hpd_buildings.csv"
+    if not raw_path.exists():
+        logger.warning(f"[hpd_buildings] File not found: {raw_path}, skipping")
+        return pd.DataFrame()
+
+    logger.info(f"[hpd_buildings] Reading {raw_path}")
+    df = _read_csv(raw_path)
+    initial_count = len(df)
+    logger.info(f"[hpd_buildings] Raw rows: {initial_count:,}")
+
+    # Only active building records; inactive ones carry stale or zeroed data
+    if "recordstatus" in df.columns:
+        df = df[df["recordstatus"].str.strip().str.lower() == "active"]
+        logger.info(f"[hpd_buildings] Active records: {len(df):,}")
+
+    df["legalclassa"] = _to_numeric(df.get("legalclassa"), default=0)
+    df = df[df["legalclassa"] > 0]
+
+    # Drop rows with unusable lot identifiers (some records are all zeros)
+    for col in ["boroid", "block", "lot"]:
+        df[col] = _to_numeric(df[col], default=0)
+    df = df[(df["boroid"].between(1, 5)) & (df["block"] > 0) & (df["lot"] > 0)]
+    logger.info(f"[hpd_buildings] With units and valid BBL parts: {len(df):,}")
+
+    df["bbl"] = df.apply(
+        lambda r: normalize_bbl(r["boroid"], r["block"], r["lot"]),
+        axis=1,
+    )
+
+    # A tax lot can hold several buildings; its unit count is their sum
+    out = (
+        df.groupby("bbl")["legalclassa"].sum().astype(int)
+        .rename("hpd_units").reset_index()
+    )
+    logger.info(f"[hpd_buildings] Output: {len(out):,} lots with legal unit counts")
+    _write_parquet(out, "hpd_units_clean")
+    return out
+
+
+def clean_acris(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean ACRIS rolling sales: construct BBL, filter arm's-length sales.
+    Output: bbl, sale_price, sale_date, building_class_at_sale
+    """
+    logger.info("[acris] Reading XLSX files")
+    frames = []
+    acris_dir = config.RAW_DIR / "acris_sales" / fiscal_year
+    for borough_key, filename in config.ACRIS_SALES_BOROUGH_FILES.items():
+        path = acris_dir / filename
+        df = pd.read_excel(path, dtype=str, engine="openpyxl", header=4)
+        df.columns = [c.lower().strip() for c in df.columns]
+        frames.append(df)
+        logger.info(f"[acris/{borough_key}] Read {len(df):,} rows")
+
+    df = pd.concat(frames, ignore_index=True)
+    initial_count = len(df)
+    logger.info(f"[acris] Total raw rows: {initial_count:,}")
+
+    # Construct BBL
+    df["bbl"] = df.apply(
+        lambda r: normalize_bbl(r["borough"], r["block"], r["lot"]),
+        axis=1,
+    )
+
+    # Parse sale price and filter out nominal transfers (<= $10,000)
+    df["sale_price_num"] = _to_numeric(df["sale price"], default=0)
+    df = df[df["sale_price_num"] > 10_000]
+    logger.info(f"[acris] After filtering sale price > $10k: {len(df):,} (dropped {initial_count - len(df):,})")
+
+    # Parse sale date
+    df["sale_date_parsed"] = pd.to_datetime(df["sale date"], errors="coerce")
+    df = df.dropna(subset=["sale_date_parsed"])
+
+    # Filter to most recent 24 months
+    cutoff = datetime.now() - timedelta(days=730)
+    df = df[df["sale_date_parsed"] >= cutoff]
+    logger.info(f"[acris] After 24-month filter: {len(df):,}")
+
+    # Keep most recent sale per BBL
+    df = df.sort_values("sale_date_parsed", ascending=False)
+    df = df.drop_duplicates(subset=["bbl"], keep="first")
+    logger.info(f"[acris] After dedup (most recent per BBL): {len(df):,}")
+
+    out = pd.DataFrame({
+        "bbl": df["bbl"],
+        "sale_price": df["sale_price_num"],
+        "sale_date": df["sale_date_parsed"],
+        "building_class_at_sale": df.get("building class at time of sale", "").fillna(""),
+    })
+
+    _write_parquet(out, "acris_clean")
+    return out
+
+
+def clean_abatements(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean abatement detail: normalize BBL, filter to most recent extract, aggregate per BBL.
+    Output: bbl, total_abatement_amount, has_421a, has_j51,
+            has_coop_condo_abatement, abatement_types
+    """
+    raw_path = config.RAW_DIR / "abatement_detail" / fiscal_year / "abatement_detail.csv"
+    logger.info(f"[abatements] Reading {raw_path}")
+    df = _read_csv(raw_path)
+    initial_count = len(df)
+    logger.info(f"[abatements] Raw rows: {initial_count:,}")
+
+    # Filter to the most recent extract date (largest by count among recent dates)
+    if "extractdt" in df.columns:
+        extract_counts = df["extractdt"].value_counts()
+        logger.info(f"[abatements] EXTRACTDT distribution (top 5):\n{extract_counts.head(5)}")
+        # Parse dates and find the most recent
+        dates = df["extractdt"].dropna().unique()
+        # Try to find dates from 2026 first, then 2025
+        recent_2026 = [d for d in dates if "2026" in str(d)]
+        recent_2025 = [d for d in dates if "2025" in str(d)]
+        recent = recent_2026 or recent_2025
+        if recent:
+            target = sorted(recent, reverse=True)[0]  # Most recent date string
+            df = df[df["extractdt"] == target]
+            logger.info(f"[abatements] Filtered to extractdt={target}: {len(df):,}")
+        else:
+            # Fallback: use the date with the most records
+            target = extract_counts.index[0]
+            df = df[df["extractdt"] == target]
+            logger.info(f"[abatements] Filtered to most common extractdt={target}: {len(df):,}")
+
+    # Normalize BBL from PARID
+    df["bbl"] = df["parid"].apply(lambda x: normalize_bble(str(x)[:10]))
+
+    # Parse abatement amount
+    df["abt_amount"] = _to_numeric(df.get("appliedabt", pd.Series(dtype=str)), default=0)
+
+    # Parse abatement type codes (TCCODE) — text-based codes
+    df["tccode_str"] = df.get("tccode", "").fillna("").astype(str).str.strip()
+
+    # Aggregate per BBL
+    grouped = df.groupby("bbl").agg(
+        total_abatement_amount=("abt_amount", "sum"),
+        tccode_list=("tccode_str", lambda x: list(x.unique())),
+    ).reset_index()
+
+    # Classify programs using actual DOF TCCODE text values
+    def _has_421a(codes):
+        return any("421" in c for c in codes if c)
+
+    def _has_j51(codes):
+        return any(c.upper().startswith("J51") for c in codes if c)
+
+    def _has_coop_condo(codes):
+        coop_condo = {"COOP", "CONDO", "GCCA"}
+        return any(c.upper() in coop_condo for c in codes if c)
+
+    grouped["has_421a"] = grouped["tccode_list"].apply(_has_421a)
+    grouped["has_j51"] = grouped["tccode_list"].apply(_has_j51)
+    grouped["has_coop_condo_abatement"] = grouped["tccode_list"].apply(_has_coop_condo)
+    grouped["abatement_types"] = grouped["tccode_list"].apply(lambda x: ",".join(sorted(set(x))))
+
+    out = grouped[["bbl", "total_abatement_amount", "has_421a", "has_j51",
+                    "has_coop_condo_abatement", "abatement_types"]]
+
+    logger.info(f"[abatements] Output: {len(out):,} unique BBLs")
+    logger.info(f"[abatements] 421-a: {out['has_421a'].sum():,}, J-51: {out['has_j51'].sum():,}, "
+                f"Co-op/Condo: {out['has_coop_condo_abatement'].sum():,}")
+    _write_parquet(out, "abatements_clean")
+    return out
+
+
+def clean_exemptions(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean exemption detail: normalize BBL, deduplicate, aggregate per BBL.
+    Output: bbl, total_exempt_value, exemption_codes
+    """
+    raw_path = config.RAW_DIR / "exemption_detail" / fiscal_year / "exemption_detail.csv"
+    logger.info(f"[exemptions] Reading {raw_path}")
+    df = _read_csv(raw_path)
+    initial_count = len(df)
+    logger.info(f"[exemptions] Raw rows: {initial_count:,}")
+
+    # The dataset contains historical snapshots across multiple EXTRACTDTs.
+    # Keep only the most recent record for each (PARID, EXMP_CODE) pair
+    # to avoid double-counting exemptions.
+    if "extractdt" in df.columns:
+        extract_counts = df["extractdt"].value_counts()
+        logger.info(f"[exemptions] EXTRACTDT distribution (top 5):\n{extract_counts.head(5)}")
+
+        # Sort by EXTRACTDT descending and deduplicate
+        df = df.sort_values("extractdt", ascending=False)
+        id_cols = ["parid"]
+        if "exmp_code" in df.columns:
+            id_cols.append("exmp_code")
+        df = df.drop_duplicates(subset=id_cols, keep="first")
+        logger.info(f"[exemptions] After keeping latest per (parid, exmp_code): {len(df):,}")
+
+    # Normalize BBL from PARID
+    df["bbl"] = df["parid"].apply(lambda x: normalize_bble(str(x)[:10]))
+
+    # Parse exemption amount (current exemption total)
+    df["exempt_amount"] = _to_numeric(df.get("curexmptot", pd.Series(dtype=str)), default=0)
+
+    # Aggregate per BBL
+    grouped = df.groupby("bbl").agg(
+        total_exempt_value=("exempt_amount", "sum"),
+        exemption_codes=("exmp_code", lambda x: ",".join(sorted(x.dropna().unique()))),
+    ).reset_index()
+
+    logger.info(f"[exemptions] Output: {len(grouped):,} unique BBLs")
+    _write_parquet(grouped, "exemptions_clean")
+    return grouped
+
+
+def clean_acs(fiscal_year: str) -> pd.DataFrame:
+    """
+    Clean ACS census data: compute derived fields per tract.
+    Output: ct2020, median_household_income, median_gross_rent, pct_renter,
+            pct_white_nh, pct_black_nh, pct_hispanic, pct_asian_nh, nta2020
+    """
+    raw_path = config.RAW_DIR / "acs" / fiscal_year / "acs_combined.csv"
+    if not raw_path.exists():
+        logger.warning(f"[acs] File not found: {raw_path}, skipping")
+        return pd.DataFrame()
+
+    logger.info(f"[acs] Reading {raw_path}")
+    df = pd.read_csv(raw_path, dtype=str, low_memory=False)
+    initial_count = len(df)
+    logger.info(f"[acs] Raw rows: {initial_count:,}")
+
+    # The tract field from Census API is the 6-digit census tract code
+    # geoid is state+county+tract (11 digits)
+    df["ct2020"] = df.get("tract", "").fillna("")
+
+    # Convert numeric columns
+    for col in ["median_household_income", "median_gross_rent",
+                "total_occupied_units", "renter_occupied_units",
+                "total_pop", "white_nh", "black_nh", "asian_nh", "hispanic"]:
+        if col in df.columns:
+            df[col] = _to_numeric(df[col], default=0)
+
+    # Census API uses large negative sentinels (e.g. -666666666) for suppressed
+    # estimates. Null them HERE, before anything joins on these columns —
+    # downstream math (rent caps, pct_of_median_rent) must never see them.
+    for col in ["median_household_income", "median_gross_rent"]:
+        if col in df.columns:
+            n_sentinel = (df[col] < 0).sum()
+            df.loc[df[col] < 0, col] = float("nan")
+            if n_sentinel:
+                logger.info(f"[acs] Nulled {n_sentinel} sentinel/negative values in {col}")
+
+    # Compute derived percentages
+    df["pct_renter"] = (
+        df["renter_occupied_units"] / df["total_occupied_units"].replace(0, float("nan"))
+    ).fillna(0)
+
+    total_pop = df["total_pop"].replace(0, float("nan"))
+    df["pct_white_nh"] = (df["white_nh"] / total_pop).fillna(0)
+    df["pct_black_nh"] = (df["black_nh"] / total_pop).fillna(0)
+    df["pct_hispanic"] = (df["hispanic"] / total_pop).fillna(0)
+    df["pct_asian_nh"] = (df["asian_nh"] / total_pop).fillna(0)
+
+    # Keep geoid for accurate joining (ct2020 alone has cross-county duplicates)
+    out_cols = ["ct2020", "median_household_income", "median_gross_rent",
+                "pct_renter", "pct_white_nh", "pct_black_nh", "pct_hispanic",
+                "pct_asian_nh"]
+    if "geoid" in df.columns:
+        out_cols = ["geoid"] + out_cols
+    if "county" in df.columns:
+        out_cols.append("county")
+    out = df[out_cols].copy()
+
+    # NTA2020 mapping happens in Stage 3 (join with PLUTO), leave blank for now
+    out["nta2020"] = ""
+
+    logger.info(f"[acs] Output: {len(out):,} tracts")
+    _write_parquet(out, "acs_tracts")
+    return out
+
+
+def run(fiscal_year: str = config.FISCAL_YEAR):
+    """Clean and normalize all raw datasets."""
+    logger.info(f"Stage 2: Clean & normalize — {fiscal_year}")
+
+    clean_pvad(fiscal_year)
+    clean_pluto(fiscal_year)
+    clean_hpd(fiscal_year)
+    clean_hpd_buildings(fiscal_year)
+    clean_acris(fiscal_year)
+    clean_abatements(fiscal_year)
+    clean_exemptions(fiscal_year)
+    clean_acs(fiscal_year)
+
+    logger.info("Stage 2 complete — all datasets cleaned")
