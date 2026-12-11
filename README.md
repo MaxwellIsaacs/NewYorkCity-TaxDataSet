@@ -18,6 +18,65 @@ Formerly `NewYorkCity-TaxDataSet`. Datasets are `CC0-1.0`. Code is `AGPL-3.0-or-
 
 Every committed extract is listed with columns, row counts and checksums in [`site/catalog.json`](site/catalog.json).
 
+## How the data flows
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":26,"rankSpacing":56,"padding":16,"htmlLabels":false},"themeVariables":{"fontSize":"15px","lineColor":"#86868b","primaryTextColor":"#1d1d1f","clusterBkg":"#fbfbfd","clusterBorder":"#e8e8ed"}}}%%
+flowchart LR
+    KEYS["nyc_civic<br/>shared normalizers"]
+
+    subgraph SRC["Public sources"]
+        S1["NYC Finance,<br/>Planning, Census"]
+        S2["HPD, DOB,<br/>OATH, ACRIS"]
+        S3["NYS Senate<br/>Open Legislation"]
+        S4["NYC Consumer<br/>Protection"]
+        S5["MTA rail feeds"]
+    end
+
+    subgraph ETL["Pipelines  (etl/)"]
+        ROLL["tax_roll<br/>5 stages"]
+        HOUS["housing<br/>ingest and facts"]
+        TLAW["tax_law<br/>statute graph"]
+        PREP["tax_prep<br/>sites, matcher"]
+        TRAN["transit<br/>protobuf decode"]
+    end
+
+    subgraph STORE["Stores"]
+        SQL["module3.sqlite<br/>1.1M parcels"]
+        PG["PostgreSQL<br/>housing facts"]
+        STAT["statutes.sqlite"]
+    end
+
+    CROSS["crossover<br/>join, privacy gate"]
+
+    subgraph OUT["Published"]
+        DATA["datasets/<br/>CC0 CSV and JSON"]
+        CAT["site/catalog.json"]
+    end
+
+    S1 --> ROLL --> SQL --> CROSS
+    S2 --> HOUS --> PG --> CROSS
+    S3 --> TLAW --> STAT
+    S4 --> PREP --> DATA
+    S5 --> TRAN
+    CROSS --> DATA --> CAT
+    KEYS -.-> ETL
+
+    classDef src fill:#ffffff,stroke:#d2d2d7,stroke-width:1px,color:#1d1d1f,rx:12,ry:12
+    classDef core fill:#1d1d1f,stroke:#1d1d1f,stroke-width:1px,color:#f5f5f7,rx:12,ry:12
+    classDef etl fill:#ffffff,stroke:#0071e3,stroke-width:1.5px,color:#1d1d1f,rx:12,ry:12
+    classDef store fill:#f5f5f7,stroke:#d2d2d7,stroke-width:1px,color:#1d1d1f,rx:12,ry:12
+    classDef out fill:#0071e3,stroke:#0071e3,stroke-width:1px,color:#ffffff,rx:12,ry:12
+    class S1,S2,S3,S4,S5 src
+    class KEYS core
+    class ROLL,HOUS,TLAW,PREP,TRAN,CROSS etl
+    class SQL,PG,STAT store
+    class DATA,CAT out
+    linkStyle default stroke:#86868b,stroke-width:1.2px
+```
+
+Solid arrows move data. The dotted arrow means every pipeline calls the shared normalizers. Full detail with every dataset id is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Quick start
 
 ```bash
