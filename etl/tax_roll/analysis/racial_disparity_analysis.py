@@ -1,7 +1,8 @@
 """Deep analysis of racial disparity in NYC property tax by neighborhood demographics.
 
-Run with:
-    nix develop --command bash -c 'source .venv/bin/activate && python analysis/racial_disparity_analysis.py'
+Run from etl/tax_roll after the pipeline has produced data/intermediate/core_computed.parquet
+(needs pandas and pyarrow, see requirements.txt):
+    cd etl/tax_roll && python3 analysis/racial_disparity_analysis.py
 
 Findings: Properties in majority-Black neighborhoods pay LOWER effective tax
 rates than majority-white neighborhoods across every metric tested. This is
@@ -38,7 +39,7 @@ print(f"  White tract median effective_rate: {white_tracts_c1['effective_rate'].
 
 ratio_c1 = black_tracts_c1['effective_rate'].median() / white_tracts_c1['effective_rate'].median()
 print(f"  Ratio: {ratio_c1:.2f}x")
-print(f"\n  WHY 1.0x: All Class 1 uses the same statutory rate (19.963%).")
+print(f"\n  WHY NEAR 1x: All Class 1 uses the same statutory rate (19.843%).")
 print(f"  The only variation is assessment-ratio and abatements,")
 print(f"  which are broadly uniform within Class 1.")
 
