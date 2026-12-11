@@ -23,7 +23,7 @@
       "bytes": 195650,
       "sha256": "b2046aec086fef15fe5c85851a909b7c256ee6db11e3eb27b24573427aebc622",
       "license": "CC0-1.0",
-      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "bbl",
         "full_address",
@@ -54,7 +54,7 @@
       "bytes": 46415,
       "sha256": "a9aed48e4fd8c6444aa702675b829657714a684e94a5e24c96259cb2b60c9bf5",
       "license": "CC0-1.0",
-      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "bbl",
         "full_address",
@@ -85,7 +85,7 @@
       "bytes": 26502,
       "sha256": "81ea609f0dd873028d0062df563979317c7d6a3805418ad33f6751055af4d481",
       "license": "CC0-1.0",
-      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "nta2020",
         "borough",
@@ -114,7 +114,7 @@
       "bytes": 467,
       "sha256": "a6d1b478d3a85be213a66a9b3ae524de47102714b86084c85203dd76ce56f3e7",
       "license": "CC0-1.0",
-      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "open_bc_bin",
         "building_count",
@@ -133,7 +133,7 @@
       "bytes": 488,
       "sha256": "51c260e493ec419653b4f3bf1cdc93a762f46bc5c22150f30552eefcbb50a85b",
       "license": "CC0-1.0",
-      "note": "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats.",
+      "note": "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL (etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats.",
       "columns": [
         "borough",
         "borough_name",

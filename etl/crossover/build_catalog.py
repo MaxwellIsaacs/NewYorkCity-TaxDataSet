@@ -18,13 +18,14 @@ LICENSE = "CC0-1.0"
 SKIP_SUFFIX = {".jpg", ".png", ".md"}
 SKIP_NAMES = {".gitkeep", ".gitignore"}
 # Free-text caveats attached to catalog entries, keyed by repo-relative path.
-_STALE_HOUSING = (
-    "Not rebuilt from module3.sqlite: needs the wml housing table. Built from an older combined "
-    "database (1,101,373 parcels) whose tax columns tax fully exempt parcels. See README caveats."
+HOUSING_NOTE = (
+    "Tax columns come from the FY2026 parcel database (module3.sqlite). Housing counts (violations, "
+    "litigations, harassment findings) are a one-time Aug 2026 snapshot joined by BBL "
+    "(etl/crossover/build_combined.py). Class 2 abatement counts omit SCRIE/DRIE. See README caveats."
 )
 NOTES = {
     **{
-        f"datasets/{p}": _STALE_HOUSING
+        f"datasets/{p}": HOUSING_NOTE
         for p in (
             "housing/borough_housing_summary.csv",
             "crossover/abated_high_violation_buildings.csv",
