@@ -181,4 +181,4 @@ it, in application code.
 ## Tests
 
 The database tests (`tests/db/`, run against `RML_TEST_DATABASE_URL`) were
-not carried over into this repository. Migrations are currently untested here.
+not carried over into this repository. Migrations are currently untested here (listed as a known gap in `etl/housing/README.md`).

@@ -5,6 +5,8 @@
 #
 # How it works
 # ------------
+#   * NOTE: the vendor/nycdb submodule is not part of this repository (no .gitmodules).
+#     Add it under etl/housing/vendor/nycdb before running this script.
 #   * nycdb's own code is used straight from the submodule checkout:
 #     ingest/run.py prepends vendor/nycdb/src to sys.path at startup.
 #   * nycdb has three runtime dependencies that the dev-shell python does not

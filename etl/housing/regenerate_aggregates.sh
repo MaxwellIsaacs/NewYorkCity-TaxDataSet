@@ -5,16 +5,17 @@
 #
 # Point DATABASE_URL at a read replica or local copy of the WML database, e.g.
 #   export DATABASE_URL="postgresql://readonly@HOST:PORT/rml"
-# then run this script from the repo root:
-#   scripts/regenerate_whosmylandlord.sh
+# then run it from etl/housing:
+#   ./regenerate_aggregates.sh [OUT_DIR]   (default OUT_DIR: ./whosmylandlord, created if missing)
 #
 # source_datasets.csv is NOT produced here — it is derived from the pipeline's
-# ingest/datasets.yml registry (see whosmylandlord/README.md).
+# ingest/datasets.yml registry.
 
 set -euo pipefail
 
 DB="${DATABASE_URL:?set DATABASE_URL to the WhosMyLandlord Postgres connection string}"
-OUT="$(cd "$(dirname "$0")/.." && pwd)/whosmylandlord"
+OUT="${1:-$(cd "$(dirname "$0")" && pwd)/whosmylandlord}"
+mkdir -p "$OUT"
 
 copy() { psql "$DB" -c "\copy ($1) TO STDOUT WITH CSV HEADER"; }
 
