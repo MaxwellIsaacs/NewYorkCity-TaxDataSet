@@ -8,24 +8,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 4496000,
-      "assessed_value": 269760,
-      "net_tax": 5408,
-      "effective_rate": 0.0012027529893238434
+      "market_value": 4595000,
+      "assessed_value": 275700,
+      "net_tax": 6086,
+      "effective_rate": 0.0013244500761697498
     },
     "property_b": {
       "bbl": "1006440051",
       "address": "12 LITTLE WEST 12 ST",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 4496000,
-      "assessed_value": 2023200,
-      "net_tax": 215390,
-      "effective_rate": 0.047907
+      "market_value": 5728000,
+      "assessed_value": 2577600,
+      "net_tax": 234766,
+      "effective_rate": 0.04098566815642458
     },
-    "rate_ratio": 39.83,
+    "rate_ratio": 30.95,
     "editorial_note": ""
   },
   {
@@ -37,24 +37,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 5496000,
-      "assessed_value": 329760,
-      "net_tax": 4092,
-      "effective_rate": 0.0007446169941775837
+      "market_value": 4098000,
+      "assessed_value": 245880,
+      "net_tax": 4345,
+      "effective_rate": 0.0010602301805758905
     },
     "property_b": {
       "bbl": "1014130034",
       "address": "1376 3 AVENUE",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2b",
-      "market_value": 5496000,
-      "assessed_value": 2473200,
-      "net_tax": 162927,
-      "effective_rate": 0.02964469200327511
+      "market_value": 5776000,
+      "assessed_value": 2599200,
+      "net_tax": 192571,
+      "effective_rate": 0.033339771885387816
     },
-    "rate_ratio": 39.81,
+    "rate_ratio": 31.45,
     "editorial_note": ""
   },
   {
@@ -64,12 +64,12 @@
       "address": "69 ST MARKS PLACE",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 26375000,
-      "assessed_value": 1582500,
-      "net_tax": 33870,
-      "effective_rate": 0.001284171538199052
+      "market_value": 28676000,
+      "assessed_value": 1720560,
+      "net_tax": 35956,
+      "effective_rate": 0.0012538677939740548
     },
     "property_b": {
       "bbl": "3025640001",
@@ -78,12 +78,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 25935000,
-      "assessed_value": 11670750,
-      "net_tax": 1213309,
-      "effective_rate": 0.04678267403123193
+      "market_value": 36131000,
+      "assessed_value": 16258950,
+      "net_tax": 1431100,
+      "effective_rate": 0.03960863577537294
     },
-    "rate_ratio": 36.43,
+    "rate_ratio": 31.59,
     "editorial_note": ""
   },
   {
@@ -95,10 +95,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 24989000,
-      "assessed_value": 1499340,
-      "net_tax": 46426,
-      "effective_rate": 0.001857855568450118
+      "market_value": 41416000,
+      "assessed_value": 2484960,
+      "net_tax": 49285,
+      "effective_rate": 0.0011900050627776705
     },
     "property_b": {
       "bbl": "4161300001",
@@ -107,12 +107,12 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 24969000,
-      "assessed_value": 11236050,
-      "net_tax": 1378326,
-      "effective_rate": 0.05520150000000001
+      "market_value": 25891000,
+      "assessed_value": 11650950,
+      "net_tax": 0,
+      "effective_rate": 0.0
     },
-    "rate_ratio": 29.71,
+    "rate_ratio": 0,
     "editorial_note": ""
   },
   {
@@ -124,10 +124,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 24989000,
-      "assessed_value": 1499340,
-      "net_tax": 46426,
-      "effective_rate": 0.001857855568450118
+      "market_value": 41416000,
+      "assessed_value": 2484960,
+      "net_tax": 49285,
+      "effective_rate": 0.0011900050627776705
     },
     "property_b": {
       "bbl": "1004880003",
@@ -136,12 +136,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 24812000,
-      "assessed_value": 11165400,
-      "net_tax": 1188668,
-      "effective_rate": 0.047907
+      "market_value": 32895000,
+      "assessed_value": 14802750,
+      "net_tax": 1352779,
+      "effective_rate": 0.0411241595622435
     },
-    "rate_ratio": 25.79,
+    "rate_ratio": 34.56,
     "editorial_note": ""
   },
   {
@@ -153,24 +153,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 7999000,
-      "assessed_value": 479940,
-      "net_tax": 14920,
-      "effective_rate": 0.0018652015639454933
+      "market_value": 7004000,
+      "assessed_value": 420240,
+      "net_tax": 15840,
+      "effective_rate": 0.002261518382352941
     },
     "property_b": {
       "bbl": "4097150146",
       "address": "141-30 PERSHING CRESCENT",
       "borough": "Queens",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 7990000,
-      "assessed_value": 3595500,
-      "net_tax": 388541,
-      "effective_rate": 0.048628445294117646
+      "market_value": 9521000,
+      "assessed_value": 4284450,
+      "net_tax": 470093,
+      "effective_rate": 0.04937437707173616
     },
-    "rate_ratio": 26.07,
+    "rate_ratio": 21.83,
     "editorial_note": ""
   },
   {
@@ -180,12 +180,12 @@
       "address": "138 WEST 15 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 15914000,
-      "assessed_value": 954840,
-      "net_tax": 28125,
-      "effective_rate": 0.0017673163365590045
+      "market_value": 13789000,
+      "assessed_value": 827340,
+      "net_tax": 31653,
+      "effective_rate": 0.0022955223953876275
     },
     "property_b": {
       "bbl": "1005290001",
@@ -194,12 +194,12 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 15977000,
-      "assessed_value": 7189650,
-      "net_tax": 787795,
-      "effective_rate": 0.049308083313513176
+      "market_value": 15870000,
+      "assessed_value": 7141500,
+      "net_tax": 711580,
+      "effective_rate": 0.04483807407687461
     },
-    "rate_ratio": 27.9,
+    "rate_ratio": 19.53,
     "editorial_note": ""
   },
   {
@@ -211,24 +211,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 4496000,
-      "assessed_value": 269760,
-      "net_tax": 5408,
-      "effective_rate": 0.0012027529893238434
+      "market_value": 4595000,
+      "assessed_value": 275700,
+      "net_tax": 6086,
+      "effective_rate": 0.0013244500761697498
     },
     "property_b": {
       "bbl": "2032810077",
       "address": "400 EAST MOSHOLU PARKWAY",
       "borough": "Bronx",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 4497000,
-      "assessed_value": 2023650,
-      "net_tax": 248241,
-      "effective_rate": 0.0552015
+      "market_value": 4586000,
+      "assessed_value": 2063700,
+      "net_tax": 238344,
+      "effective_rate": 0.05197201897078064
     },
-    "rate_ratio": 45.9,
+    "rate_ratio": 39.24,
     "editorial_note": ""
   },
   {
@@ -238,12 +238,12 @@
       "address": "33 PERRY STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 20981000,
-      "assessed_value": 1258860,
-      "net_tax": 35766,
-      "effective_rate": 0.0017046618926647918
+      "market_value": 20453000,
+      "assessed_value": 1227180,
+      "net_tax": 42340,
+      "effective_rate": 0.002070131428641275
     },
     "property_b": {
       "bbl": "1007750058",
@@ -252,12 +252,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 20935000,
-      "assessed_value": 9420750,
-      "net_tax": 1002933,
-      "effective_rate": 0.047907000000000005
+      "market_value": 21519000,
+      "assessed_value": 9683550,
+      "net_tax": 1050472,
+      "effective_rate": 0.048816
     },
-    "rate_ratio": 28.1,
+    "rate_ratio": 23.58,
     "editorial_note": ""
   },
   {
@@ -269,24 +269,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 20470000,
-      "assessed_value": 1228200,
-      "net_tax": 39622,
-      "effective_rate": 0.0019356210620420126
+      "market_value": 31092000,
+      "assessed_value": 1865520,
+      "net_tax": 43491,
+      "effective_rate": 0.0013988000302328572
     },
     "property_b": {
       "bbl": "3012890001",
       "address": "267-291 ROGERS AVENUE",
       "borough": "Brooklyn",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 20425000,
-      "assessed_value": 9191250,
-      "net_tax": 1127491,
-      "effective_rate": 0.0552015
+      "market_value": 17938000,
+      "assessed_value": 8072100,
+      "net_tax": 117985,
+      "effective_rate": 0.006577386492362582
     },
-    "rate_ratio": 28.52,
+    "rate_ratio": 4.7,
     "editorial_note": ""
   },
   {
@@ -298,24 +298,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 6487000,
-      "assessed_value": 389220,
-      "net_tax": 7153,
-      "effective_rate": 0.0011026580129489749
+      "market_value": 5984000,
+      "assessed_value": 359040,
+      "net_tax": 7988,
+      "effective_rate": 0.0013348595671791445
     },
     "property_b": {
       "bbl": "3030050001",
       "address": "117 GRATTAN STREET",
       "borough": "Brooklyn",
       "neighborhood": "",
-      "building_type": "coop",
-      "taxclass": "2",
-      "market_value": 6497000,
-      "assessed_value": 2923650,
-      "net_tax": 299700,
-      "effective_rate": 0.046128980113898724
+      "building_type": "commercial",
+      "taxclass": "4",
+      "market_value": 6606000,
+      "assessed_value": 2972700,
+      "net_tax": 317890,
+      "effective_rate": 0.048121373297002716
     },
-    "rate_ratio": 41.83,
+    "rate_ratio": 36.05,
     "editorial_note": ""
   },
   {
@@ -327,10 +327,10 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 28467000,
-      "assessed_value": 12810150,
-      "net_tax": 1330129,
-      "effective_rate": 0.04672530161239329
+      "market_value": 29158000,
+      "assessed_value": 13121100,
+      "net_tax": 1322556,
+      "effective_rate": 0.04535826532683997
     },
     "property_b": {
       "bbl": "3044520555",
@@ -339,12 +339,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 28408000,
-      "assessed_value": 12783600,
-      "net_tax": 50908,
-      "effective_rate": 0.0017920434004505786
+      "market_value": 25549000,
+      "assessed_value": 11497050,
+      "net_tax": 77813,
+      "effective_rate": 0.003045626365024066
     },
-    "rate_ratio": 26.07,
+    "rate_ratio": 14.89,
     "editorial_note": ""
   },
   {
@@ -354,26 +354,26 @@
       "address": "69 ST MARKS PLACE",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 26375000,
-      "assessed_value": 1582500,
-      "net_tax": 33870,
-      "effective_rate": 0.001284171538199052
+      "market_value": 28676000,
+      "assessed_value": 1720560,
+      "net_tax": 35956,
+      "effective_rate": 0.0012538677939740548
     },
     "property_b": {
       "bbl": "1008380038",
       "address": "3 WEST 36 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 26406000,
-      "assessed_value": 11882700,
-      "net_tax": 1314310,
-      "effective_rate": 0.0497731457736878
+      "market_value": 22093000,
+      "assessed_value": 9941850,
+      "net_tax": 1142344,
+      "effective_rate": 0.05170616359480379
     },
-    "rate_ratio": 38.76,
+    "rate_ratio": 41.24,
     "editorial_note": ""
   },
   {
@@ -383,12 +383,12 @@
       "address": "34 DOMINICK STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "commercial",
       "taxclass": "1",
-      "market_value": 7996000,
-      "assessed_value": 479760,
-      "net_tax": 14592,
-      "effective_rate": 0.0018249317758879439
+      "market_value": 7532000,
+      "assessed_value": 451920,
+      "net_tax": 16896,
+      "effective_rate": 0.0022431916104620284
     },
     "property_b": {
       "bbl": "1013920046",
@@ -397,12 +397,12 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 7999000,
-      "assessed_value": 3599550,
-      "net_tax": 419200,
-      "effective_rate": 0.052406574696837106
+      "market_value": 9002000,
+      "assessed_value": 4050900,
+      "net_tax": 451900,
+      "effective_rate": 0.050199904548989115
     },
-    "rate_ratio": 28.72,
+    "rate_ratio": 22.38,
     "editorial_note": ""
   },
   {
@@ -414,10 +414,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 24989000,
-      "assessed_value": 1499340,
-      "net_tax": 46426,
-      "effective_rate": 0.001857855568450118
+      "market_value": 41416000,
+      "assessed_value": 2484960,
+      "net_tax": 49285,
+      "effective_rate": 0.0011900050627776705
     },
     "property_b": {
       "bbl": "4120990050",
@@ -426,12 +426,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 24863000,
-      "assessed_value": 11188350,
-      "net_tax": 1191112,
-      "effective_rate": 0.047907
+      "market_value": 33588000,
+      "assessed_value": 15114600,
+      "net_tax": 1351188,
+      "effective_rate": 0.040228290675241155
     },
-    "rate_ratio": 25.79,
+    "rate_ratio": 33.81,
     "editorial_note": ""
   },
   {
@@ -443,10 +443,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 4496000,
-      "assessed_value": 269760,
-      "net_tax": 5408,
-      "effective_rate": 0.0012027529893238434
+      "market_value": 4595000,
+      "assessed_value": 275700,
+      "net_tax": 6086,
+      "effective_rate": 0.0013244500761697498
     },
     "property_b": {
       "bbl": "1021750049",
@@ -455,12 +455,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 4496000,
-      "assessed_value": 2023200,
-      "net_tax": 215390,
-      "effective_rate": 0.047907
+      "market_value": 5008000,
+      "assessed_value": 2253600,
+      "net_tax": 127132,
+      "effective_rate": 0.02538568466453674
     },
-    "rate_ratio": 39.83,
+    "rate_ratio": 19.17,
     "editorial_note": ""
   },
   {
@@ -470,26 +470,26 @@
       "address": "313 WEST 20 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "commercial",
       "taxclass": "1",
-      "market_value": 20234000,
-      "assessed_value": 1214040,
-      "net_tax": 31553,
-      "effective_rate": 0.0015593910882672729
+      "market_value": 24578000,
+      "assessed_value": 1474680,
+      "net_tax": 33496,
+      "effective_rate": 0.001362843850191228
     },
     "property_b": {
       "bbl": "4161770035",
       "address": "106-20 SHORE FRONT PARKWAY",
       "borough": "Queens",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 20436000,
-      "assessed_value": 9196200,
-      "net_tax": 948870,
-      "effective_rate": 0.04643127930123312
+      "market_value": 22349000,
+      "assessed_value": 10057050,
+      "net_tax": 1120081,
+      "effective_rate": 0.050117721155308964
     },
-    "rate_ratio": 29.78,
+    "rate_ratio": 36.77,
     "editorial_note": ""
   },
   {
@@ -499,12 +499,12 @@
       "address": "34 DOMINICK STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "commercial",
       "taxclass": "1",
-      "market_value": 7996000,
-      "assessed_value": 479760,
-      "net_tax": 14592,
-      "effective_rate": 0.0018249317758879439
+      "market_value": 7532000,
+      "assessed_value": 451920,
+      "net_tax": 16896,
+      "effective_rate": 0.0022431916104620284
     },
     "property_b": {
       "bbl": "1006320039",
@@ -513,12 +513,12 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 7984000,
-      "assessed_value": 3592800,
-      "net_tax": 381413,
-      "effective_rate": 0.04777219225951904
+      "market_value": 7375000,
+      "assessed_value": 3318750,
+      "net_tax": 353262,
+      "effective_rate": 0.04789995928135593
     },
-    "rate_ratio": 26.18,
+    "rate_ratio": 21.35,
     "editorial_note": ""
   },
   {
@@ -530,10 +530,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 6485000,
-      "assessed_value": 389100,
-      "net_tax": 7503,
-      "effective_rate": 0.0011570228496530454
+      "market_value": 5347000,
+      "assessed_value": 320820,
+      "net_tax": 7966,
+      "effective_rate": 0.0014898764185524592
     },
     "property_b": {
       "bbl": "2050350034",
@@ -542,12 +542,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 6489000,
-      "assessed_value": 2920050,
-      "net_tax": 283292,
-      "effective_rate": 0.04365722967483433
+      "market_value": 6766000,
+      "assessed_value": 3044700,
+      "net_tax": 313838,
+      "effective_rate": 0.046384579367425356
     },
-    "rate_ratio": 37.73,
+    "rate_ratio": 31.13,
     "editorial_note": ""
   },
   {
@@ -559,24 +559,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 14461000,
-      "assessed_value": 867660,
-      "net_tax": 26790,
-      "effective_rate": 0.0018525514909065763
+      "market_value": 12446000,
+      "assessed_value": 746760,
+      "net_tax": 30147,
+      "effective_rate": 0.0024221979897155713
     },
     "property_b": {
       "bbl": "3014920001",
       "address": "33 SARATOGA AVENUE",
       "borough": "Brooklyn",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 14453000,
-      "assessed_value": 6503850,
-      "net_tax": 797827,
-      "effective_rate": 0.05520150000000001
+      "market_value": 13593000,
+      "assessed_value": 6116850,
+      "net_tax": 0,
+      "effective_rate": 0.0
     },
-    "rate_ratio": 29.8,
+    "rate_ratio": 0,
     "editorial_note": ""
   },
   {
@@ -588,10 +588,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 22401000,
-      "assessed_value": 1344060,
-      "net_tax": 37124,
-      "effective_rate": 0.001657264969421008
+      "market_value": 23559000,
+      "assessed_value": 1413540,
+      "net_tax": 39410,
+      "effective_rate": 0.0016728375877583938
     },
     "property_b": {
       "bbl": "4121300014",
@@ -600,12 +600,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 22417000,
-      "assessed_value": 10087650,
-      "net_tax": 1073931,
-      "effective_rate": 0.047907000000000005
+      "market_value": 28067000,
+      "assessed_value": 12630150,
+      "net_tax": 1199761,
+      "effective_rate": 0.04274630687996579
     },
-    "rate_ratio": 28.91,
+    "rate_ratio": 25.55,
     "editorial_note": ""
   },
   {
@@ -617,10 +617,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 4496000,
-      "assessed_value": 269760,
-      "net_tax": 5408,
-      "effective_rate": 0.0012027529893238434
+      "market_value": 4595000,
+      "assessed_value": 275700,
+      "net_tax": 6086,
+      "effective_rate": 0.0013244500761697498
     },
     "property_b": {
       "bbl": "1013930060",
@@ -629,12 +629,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 4495000,
-      "assessed_value": 2022750,
-      "net_tax": 215342,
-      "effective_rate": 0.047907
+      "market_value": 4802000,
+      "assessed_value": 2160900,
+      "net_tax": 196094,
+      "effective_rate": 0.04083587505206163
     },
-    "rate_ratio": 39.83,
+    "rate_ratio": 30.83,
     "editorial_note": ""
   },
   {
@@ -646,10 +646,10 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 11485000,
-      "assessed_value": 5168250,
-      "net_tax": 470807,
-      "effective_rate": 0.040993220439703965
+      "market_value": 12893000,
+      "assessed_value": 5801850,
+      "net_tax": 556385,
+      "effective_rate": 0.043154049836345305
     },
     "property_b": {
       "bbl": "2023271101",
@@ -658,12 +658,12 @@
       "neighborhood": "",
       "building_type": "condo",
       "taxclass": "4",
-      "market_value": 11473000,
-      "assessed_value": 5162850,
-      "net_tax": 16971,
-      "effective_rate": 0.0014792430593567444
+      "market_value": 14746480,
+      "assessed_value": 6635916,
+      "net_tax": 123879,
+      "effective_rate": 0.008400595553650764
     },
-    "rate_ratio": 27.71,
+    "rate_ratio": 5.14,
     "editorial_note": ""
   },
   {
@@ -673,26 +673,26 @@
       "address": "33 PERRY STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 20981000,
-      "assessed_value": 1258860,
-      "net_tax": 35766,
-      "effective_rate": 0.0017046618926647918
+      "market_value": 20453000,
+      "assessed_value": 1227180,
+      "net_tax": 42340,
+      "effective_rate": 0.002070131428641275
     },
     "property_b": {
       "bbl": "1011990045",
       "address": "20 WEST 86 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 20979000,
-      "assessed_value": 9440550,
-      "net_tax": 1158072,
-      "effective_rate": 0.0552015
+      "market_value": 22919000,
+      "assessed_value": 10313550,
+      "net_tax": 1167593,
+      "effective_rate": 0.05094432368340678
     },
-    "rate_ratio": 32.38,
+    "rate_ratio": 24.61,
     "editorial_note": ""
   },
   {
@@ -704,24 +704,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 5496000,
-      "assessed_value": 329760,
-      "net_tax": 4092,
-      "effective_rate": 0.0007446169941775837
+      "market_value": 4098000,
+      "assessed_value": 245880,
+      "net_tax": 4345,
+      "effective_rate": 0.0010602301805758905
     },
     "property_b": {
       "bbl": "3014060050",
       "address": "1497 CARROLL STREET",
       "borough": "Brooklyn",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 5496000,
-      "assessed_value": 2473200,
-      "net_tax": 276383,
-      "effective_rate": 0.05028800403930131
+      "market_value": 5835000,
+      "assessed_value": 2625750,
+      "net_tax": 303520,
+      "effective_rate": 0.05201719062553556
     },
-    "rate_ratio": 67.54,
+    "rate_ratio": 49.06,
     "editorial_note": ""
   },
   {
@@ -733,10 +733,10 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 89837000,
-      "assessed_value": 40426650,
-      "net_tax": 4171073,
-      "effective_rate": 0.04642934687823503
+      "market_value": 117649000,
+      "assessed_value": 52942050,
+      "net_tax": 4565196,
+      "effective_rate": 0.03880352837865175
     },
     "property_b": {
       "bbl": "2052930001",
@@ -745,12 +745,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 90979000,
-      "assessed_value": 40940550,
-      "net_tax": 69277,
-      "effective_rate": 0.00076146441266666
+      "market_value": 112082000,
+      "assessed_value": 50436900,
+      "net_tax": 1047043,
+      "effective_rate": 0.00934176126764333
     },
-    "rate_ratio": 60.97,
+    "rate_ratio": 4.15,
     "editorial_note": ""
   },
   {
@@ -760,26 +760,26 @@
       "address": "313 WEST 20 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "commercial",
       "taxclass": "1",
-      "market_value": 20234000,
-      "assessed_value": 1214040,
-      "net_tax": 31553,
-      "effective_rate": 0.0015593910882672729
+      "market_value": 24578000,
+      "assessed_value": 1474680,
+      "net_tax": 33496,
+      "effective_rate": 0.001362843850191228
     },
     "property_b": {
       "bbl": "1014730038",
       "address": "420 EAST 79 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 20426000,
-      "assessed_value": 9191700,
-      "net_tax": 1127546,
-      "effective_rate": 0.055201499999999994
+      "market_value": 19713000,
+      "assessed_value": 8870850,
+      "net_tax": 1103445,
+      "effective_rate": 0.055975500000000004
     },
-    "rate_ratio": 35.4,
+    "rate_ratio": 41.07,
     "editorial_note": ""
   },
   {
@@ -789,12 +789,12 @@
       "address": "33 PERRY STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 20981000,
-      "assessed_value": 1258860,
-      "net_tax": 35766,
-      "effective_rate": 0.0017046618926647918
+      "market_value": 20453000,
+      "assessed_value": 1227180,
+      "net_tax": 42340,
+      "effective_rate": 0.002070131428641275
     },
     "property_b": {
       "bbl": "4079550100",
@@ -803,12 +803,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 20996000,
-      "assessed_value": 9448200,
-      "net_tax": 1005855,
-      "effective_rate": 0.047907
+      "market_value": 22943000,
+      "assessed_value": 10324350,
+      "net_tax": 0,
+      "effective_rate": 0.0
     },
-    "rate_ratio": 28.1,
+    "rate_ratio": 0,
     "editorial_note": ""
   },
   {
@@ -818,26 +818,26 @@
       "address": "33 PERRY STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 20981000,
-      "assessed_value": 1258860,
-      "net_tax": 35766,
-      "effective_rate": 0.0017046618926647918
+      "market_value": 20453000,
+      "assessed_value": 1227180,
+      "net_tax": 42340,
+      "effective_rate": 0.002070131428641275
     },
     "property_b": {
       "bbl": "4067120001",
       "address": "150-05-150-27 UNION TURNPIKE",
       "borough": "Queens",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 20936000,
-      "assessed_value": 9421200,
-      "net_tax": 1074839,
-      "effective_rate": 0.051339293408483
+      "market_value": 21374000,
+      "assessed_value": 9618300,
+      "net_tax": 1167705,
+      "effective_rate": 0.05463202514737532
     },
-    "rate_ratio": 30.12,
+    "rate_ratio": 26.39,
     "editorial_note": ""
   },
   {
@@ -849,10 +849,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 5999000,
-      "assessed_value": 359940,
-      "net_tax": 8141,
-      "effective_rate": 0.0013570780180030004
+      "market_value": 7317000,
+      "assessed_value": 439020,
+      "net_tax": 9325,
+      "effective_rate": 0.001274432065053984
     },
     "property_b": {
       "bbl": "1008581202",
@@ -861,12 +861,12 @@
       "neighborhood": "",
       "building_type": "condo",
       "taxclass": "4",
-      "market_value": 5991000,
-      "assessed_value": 2695950,
-      "net_tax": 248932,
-      "effective_rate": 0.041550965948923387
+      "market_value": 6600000,
+      "assessed_value": 2970000,
+      "net_tax": 256791,
+      "effective_rate": 0.038907745309090906
     },
-    "rate_ratio": 30.62,
+    "rate_ratio": 30.53,
     "editorial_note": ""
   },
   {
@@ -876,26 +876,26 @@
       "address": "513 1/2 EAST 118 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 1999000,
-      "assessed_value": 119940,
-      "net_tax": 3791,
-      "effective_rate": 0.0018962353376688343
+      "market_value": 1710000,
+      "assessed_value": 102600,
+      "net_tax": 4266,
+      "effective_rate": 0.0024946480350877195
     },
     "property_b": {
       "bbl": "2057070040",
       "address": "233-235 NAPLES TERRACE",
       "borough": "Bronx",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 1999000,
-      "assessed_value": 899550,
-      "net_tax": 100721,
-      "effective_rate": 0.05038552121060531
+      "market_value": 2859000,
+      "assessed_value": 1286550,
+      "net_tax": 123952,
+      "effective_rate": 0.04335507072402938
     },
-    "rate_ratio": 26.57,
+    "rate_ratio": 17.38,
     "editorial_note": ""
   },
   {
@@ -907,10 +907,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 22401000,
-      "assessed_value": 1344060,
-      "net_tax": 37124,
-      "effective_rate": 0.001657264969421008
+      "market_value": 23559000,
+      "assessed_value": 1413540,
+      "net_tax": 39410,
+      "effective_rate": 0.0016728375877583938
     },
     "property_b": {
       "bbl": "1008330018",
@@ -919,12 +919,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 22460000,
-      "assessed_value": 10107000,
-      "net_tax": 1075991,
-      "effective_rate": 0.047907
+      "market_value": 20709000,
+      "assessed_value": 9319050,
+      "net_tax": 1010931,
+      "effective_rate": 0.04881599999999999
     },
-    "rate_ratio": 28.91,
+    "rate_ratio": 29.18,
     "editorial_note": ""
   },
   {
@@ -936,24 +936,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 6485000,
-      "assessed_value": 389100,
-      "net_tax": 7503,
-      "effective_rate": 0.0011570228496530454
+      "market_value": 5347000,
+      "assessed_value": 320820,
+      "net_tax": 7966,
+      "effective_rate": 0.0014898764185524592
     },
     "property_b": {
       "bbl": "3060520021",
       "address": "8602-8612 FT HAMILTON PARKWAY",
       "borough": "Brooklyn",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 6499000,
-      "assessed_value": 2924550,
-      "net_tax": 327831,
-      "effective_rate": 0.05044324791506386
+      "market_value": 7107000,
+      "assessed_value": 3198150,
+      "net_tax": 356542,
+      "effective_rate": 0.05016765791473195
     },
-    "rate_ratio": 43.6,
+    "rate_ratio": 33.67,
     "editorial_note": ""
   },
   {
@@ -965,24 +965,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 6487000,
-      "assessed_value": 389220,
-      "net_tax": 7153,
-      "effective_rate": 0.0011026580129489749
+      "market_value": 5984000,
+      "assessed_value": 359040,
+      "net_tax": 7988,
+      "effective_rate": 0.0013348595671791445
     },
     "property_b": {
       "bbl": "3060520021",
       "address": "8602-8612 FT HAMILTON PARKWAY",
       "borough": "Brooklyn",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 6499000,
-      "assessed_value": 2924550,
-      "net_tax": 327831,
-      "effective_rate": 0.05044324791506386
+      "market_value": 7107000,
+      "assessed_value": 3198150,
+      "net_tax": 356542,
+      "effective_rate": 0.05016765791473195
     },
-    "rate_ratio": 45.75,
+    "rate_ratio": 37.58,
     "editorial_note": ""
   },
   {
@@ -994,10 +994,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 5999000,
-      "assessed_value": 359940,
-      "net_tax": 8141,
-      "effective_rate": 0.0013570780180030004
+      "market_value": 7317000,
+      "assessed_value": 439020,
+      "net_tax": 9325,
+      "effective_rate": 0.001274432065053984
     },
     "property_b": {
       "bbl": "1012890024",
@@ -1006,12 +1006,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 5998000,
-      "assessed_value": 2699100,
-      "net_tax": 287346,
-      "effective_rate": 0.047907
+      "market_value": 5532000,
+      "assessed_value": 2489400,
+      "net_tax": 270050,
+      "effective_rate": 0.04881599999999999
     },
-    "rate_ratio": 35.3,
+    "rate_ratio": 38.3,
     "editorial_note": ""
   },
   {
@@ -1023,24 +1023,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 14461000,
-      "assessed_value": 867660,
-      "net_tax": 26790,
-      "effective_rate": 0.0018525514909065763
+      "market_value": 12446000,
+      "assessed_value": 746760,
+      "net_tax": 30147,
+      "effective_rate": 0.0024221979897155713
     },
     "property_b": {
       "bbl": "1005710018",
       "address": "30-32 EAST 14 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 14485000,
-      "assessed_value": 6518250,
-      "net_tax": 798457,
-      "effective_rate": 0.05512299458750432
+      "market_value": 13109000,
+      "assessed_value": 5899050,
+      "net_tax": 708753,
+      "effective_rate": 0.054066143390037374
     },
-    "rate_ratio": 29.76,
+    "rate_ratio": 22.32,
     "editorial_note": ""
   },
   {
@@ -1050,26 +1050,26 @@
       "address": "255 WEST 123 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 2999000,
-      "assessed_value": 179940,
-      "net_tax": 4843,
-      "effective_rate": 0.0016148704834944981
+      "market_value": 3134000,
+      "assessed_value": 188040,
+      "net_tax": 6003,
+      "effective_rate": 0.0019155786375239308
     },
     "property_b": {
       "bbl": "1004440039",
       "address": "39 1 AVENUE",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 2998000,
-      "assessed_value": 1349100,
-      "net_tax": 134444,
-      "effective_rate": 0.04484451854569713
+      "market_value": 2741000,
+      "assessed_value": 1233450,
+      "net_tax": 133905,
+      "effective_rate": 0.04885245935789857
     },
-    "rate_ratio": 27.77,
+    "rate_ratio": 25.5,
     "editorial_note": ""
   },
   {
@@ -1081,10 +1081,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 22401000,
-      "assessed_value": 1344060,
-      "net_tax": 37124,
-      "effective_rate": 0.001657264969421008
+      "market_value": 23559000,
+      "assessed_value": 1413540,
+      "net_tax": 39410,
+      "effective_rate": 0.0016728375877583938
     },
     "property_b": {
       "bbl": "1013971587",
@@ -1093,12 +1093,12 @@
       "neighborhood": "",
       "building_type": "condo",
       "taxclass": "4",
-      "market_value": 22451941,
-      "assessed_value": 10103373,
-      "net_tax": 1075605,
-      "effective_rate": 0.04790699786624238
+      "market_value": 24735663,
+      "assessed_value": 11131048,
+      "net_tax": 1139374,
+      "effective_rate": 0.04606198283344982
     },
-    "rate_ratio": 28.91,
+    "rate_ratio": 27.54,
     "editorial_note": ""
   },
   {
@@ -1110,10 +1110,10 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 6485000,
-      "assessed_value": 389100,
-      "net_tax": 7503,
-      "effective_rate": 0.0011570228496530454
+      "market_value": 5347000,
+      "assessed_value": 320820,
+      "net_tax": 7966,
+      "effective_rate": 0.0014898764185524592
     },
     "property_b": {
       "bbl": "1008400087",
@@ -1122,12 +1122,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 6495000,
-      "assessed_value": 2922750,
-      "net_tax": 311156,
-      "effective_rate": 0.047907000000000005
+      "market_value": 7145000,
+      "assessed_value": 3215250,
+      "net_tax": 315652,
+      "effective_rate": 0.04417800554233729
     },
-    "rate_ratio": 41.41,
+    "rate_ratio": 29.65,
     "editorial_note": ""
   },
   {
@@ -1137,12 +1137,12 @@
       "address": "117-431 NINTH AVENUE",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 89799000,
-      "assessed_value": 40409550,
-      "net_tax": 4957039,
-      "effective_rate": 0.0552015
+      "market_value": 79662000,
+      "assessed_value": 35847900,
+      "net_tax": 0,
+      "effective_rate": 0.0
     },
     "property_b": {
       "bbl": "2052930001",
@@ -1151,12 +1151,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 90979000,
-      "assessed_value": 40940550,
-      "net_tax": 69277,
-      "effective_rate": 0.00076146441266666
+      "market_value": 112082000,
+      "assessed_value": 50436900,
+      "net_tax": 1047043,
+      "effective_rate": 0.00934176126764333
     },
-    "rate_ratio": 72.49,
+    "rate_ratio": 0,
     "editorial_note": ""
   },
   {
@@ -1166,12 +1166,12 @@
       "address": "61 WEST 62 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "condo",
+      "building_type": "coop",
       "taxclass": "2",
-      "market_value": 84400000,
-      "assessed_value": 37980000,
-      "net_tax": 4157838,
-      "effective_rate": 0.049263486018957345
+      "market_value": 83900191,
+      "assessed_value": 37755086,
+      "net_tax": 4128529,
+      "effective_rate": 0.049207622222457156
     },
     "property_b": {
       "bbl": "3001460043",
@@ -1180,12 +1180,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 84738000,
-      "assessed_value": 38132100,
-      "net_tax": 56627,
-      "effective_rate": 0.000668254716656045
+      "market_value": 91658000,
+      "assessed_value": 41246100,
+      "net_tax": 357563,
+      "effective_rate": 0.0039010533461345375
     },
-    "rate_ratio": 73.72,
+    "rate_ratio": 12.61,
     "editorial_note": ""
   },
   {
@@ -1197,24 +1197,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 8972000,
-      "assessed_value": 538320,
-      "net_tax": 18154,
-      "effective_rate": 0.002023400907267053
+      "market_value": 8337000,
+      "assessed_value": 500220,
+      "net_tax": 19942,
+      "effective_rate": 0.00239196571188677
     },
     "property_b": {
       "bbl": "1021710042",
       "address": "2 ELLWOOD STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 8999000,
-      "assessed_value": 4049550,
-      "net_tax": 496758,
-      "effective_rate": 0.0552015
+      "market_value": 11104000,
+      "assessed_value": 4996800,
+      "net_tax": 525061,
+      "effective_rate": 0.04728578756304034
     },
-    "rate_ratio": 27.28,
+    "rate_ratio": 19.77,
     "editorial_note": ""
   },
   {
@@ -1224,12 +1224,12 @@
       "address": "138 WEST 15 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 15914000,
-      "assessed_value": 954840,
-      "net_tax": 28125,
-      "effective_rate": 0.0017673163365590045
+      "market_value": 13789000,
+      "assessed_value": 827340,
+      "net_tax": 31653,
+      "effective_rate": 0.0022955223953876275
     },
     "property_b": {
       "bbl": "1014510017",
@@ -1238,12 +1238,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 15997000,
-      "assessed_value": 7198650,
-      "net_tax": 766368,
-      "effective_rate": 0.047907
+      "market_value": 17572000,
+      "assessed_value": 7907400,
+      "net_tax": 805708,
+      "effective_rate": 0.04585181424994309
     },
-    "rate_ratio": 27.11,
+    "rate_ratio": 19.97,
     "editorial_note": ""
   },
   {
@@ -1253,12 +1253,12 @@
       "address": "69 ST MARKS PLACE",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 26375000,
-      "assessed_value": 1582500,
-      "net_tax": 33870,
-      "effective_rate": 0.001284171538199052
+      "market_value": 28676000,
+      "assessed_value": 1720560,
+      "net_tax": 35956,
+      "effective_rate": 0.0012538677939740548
     },
     "property_b": {
       "bbl": "4059380003",
@@ -1267,12 +1267,12 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 25940000,
-      "assessed_value": 11673000,
-      "net_tax": 1101886,
-      "effective_rate": 0.04247826946800309
+      "market_value": 25542000,
+      "assessed_value": 11493900,
+      "net_tax": 1023953,
+      "effective_rate": 0.04008899588560019
     },
-    "rate_ratio": 33.08,
+    "rate_ratio": 31.97,
     "editorial_note": ""
   },
   {
@@ -1284,24 +1284,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 6485000,
-      "assessed_value": 389100,
-      "net_tax": 7503,
-      "effective_rate": 0.0011570228496530454
+      "market_value": 5347000,
+      "assessed_value": 320820,
+      "net_tax": 7966,
+      "effective_rate": 0.0014898764185524592
     },
     "property_b": {
       "bbl": "1004920020",
       "address": "226-228 BOWERY",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 6489000,
-      "assessed_value": 2920050,
-      "net_tax": 310869,
-      "effective_rate": 0.047907
+      "market_value": 6942000,
+      "assessed_value": 3123900,
+      "net_tax": 323379,
+      "effective_rate": 0.04658295592048401
     },
-    "rate_ratio": 41.41,
+    "rate_ratio": 31.27,
     "editorial_note": ""
   },
   {
@@ -1311,26 +1311,26 @@
       "address": "33 PERRY STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "1",
-      "market_value": 20981000,
-      "assessed_value": 1258860,
-      "net_tax": 35766,
-      "effective_rate": 0.0017046618926647918
+      "market_value": 20453000,
+      "assessed_value": 1227180,
+      "net_tax": 42340,
+      "effective_rate": 0.002070131428641275
     },
     "property_b": {
       "bbl": "1005910040",
       "address": "317-321 BLEECKER STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 20938000,
-      "assessed_value": 9422100,
-      "net_tax": 1061551,
-      "effective_rate": 0.05069971371191136
+      "market_value": 20057000,
+      "assessed_value": 9025650,
+      "net_tax": 506159,
+      "effective_rate": 0.025236049951139254
     },
-    "rate_ratio": 29.74,
+    "rate_ratio": 12.19,
     "editorial_note": ""
   },
   {
@@ -1342,10 +1342,10 @@
       "neighborhood": "",
       "building_type": "coop",
       "taxclass": "2",
-      "market_value": 84412000,
-      "assessed_value": 37985400,
-      "net_tax": 4124878,
-      "effective_rate": 0.04886601268066152
+      "market_value": 94398000,
+      "assessed_value": 42479100,
+      "net_tax": 4373419,
+      "effective_rate": 0.046329575177652065
     },
     "property_b": {
       "bbl": "3001460043",
@@ -1354,12 +1354,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 84738000,
-      "assessed_value": 38132100,
-      "net_tax": 56627,
-      "effective_rate": 0.000668254716656045
+      "market_value": 91658000,
+      "assessed_value": 41246100,
+      "net_tax": 357563,
+      "effective_rate": 0.0039010533461345375
     },
-    "rate_ratio": 73.12,
+    "rate_ratio": 11.88,
     "editorial_note": ""
   },
   {
@@ -1369,26 +1369,26 @@
       "address": "419 EAST 91 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "1-3_family",
-      "taxclass": "1",
-      "market_value": 8498000,
-      "assessed_value": 509880,
-      "net_tax": 14743,
-      "effective_rate": 0.0017348875923746763
+      "building_type": "commercial",
+      "taxclass": "4",
+      "market_value": 4999000,
+      "assessed_value": 2249550,
+      "net_tax": 112636,
+      "effective_rate": 0.022531658395679135
     },
     "property_b": {
       "bbl": "3060690004",
       "address": "8831-8847 FT HAMILTON PARKWAY",
       "borough": "Brooklyn",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 8490000,
-      "assessed_value": 3820500,
-      "net_tax": 450098,
-      "effective_rate": 0.05301511314487633
+      "market_value": 9461000,
+      "assessed_value": 4257450,
+      "net_tax": 467440,
+      "effective_rate": 0.04940706113518655
     },
-    "rate_ratio": 30.56,
+    "rate_ratio": 2.19,
     "editorial_note": ""
   },
   {
@@ -1398,12 +1398,12 @@
       "address": "419 EAST 91 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "1-3_family",
-      "taxclass": "1",
-      "market_value": 8498000,
-      "assessed_value": 509880,
-      "net_tax": 14743,
-      "effective_rate": 0.0017348875923746763
+      "building_type": "commercial",
+      "taxclass": "4",
+      "market_value": 4999000,
+      "assessed_value": 2249550,
+      "net_tax": 112636,
+      "effective_rate": 0.022531658395679135
     },
     "property_b": {
       "bbl": "1012610048",
@@ -1412,12 +1412,12 @@
       "neighborhood": "",
       "building_type": "commercial",
       "taxclass": "4",
-      "market_value": 8466000,
-      "assessed_value": 3809700,
-      "net_tax": 405581,
-      "effective_rate": 0.047907
+      "market_value": 9037000,
+      "assessed_value": 4066650,
+      "net_tax": 406657,
+      "effective_rate": 0.04499909332743167
     },
-    "rate_ratio": 27.61,
+    "rate_ratio": 2.0,
     "editorial_note": ""
   },
   {
@@ -1429,24 +1429,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 6485000,
-      "assessed_value": 389100,
-      "net_tax": 7503,
-      "effective_rate": 0.0011570228496530454
+      "market_value": 5347000,
+      "assessed_value": 320820,
+      "net_tax": 7966,
+      "effective_rate": 0.0014898764185524592
     },
     "property_b": {
       "bbl": "4060770051",
       "address": "34-45 FRANCIS LEWIS BLVD",
       "borough": "Queens",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 6497000,
-      "assessed_value": 2923650,
-      "net_tax": 350622,
-      "effective_rate": 0.053966681160535636
+      "market_value": 6651000,
+      "assessed_value": 2992950,
+      "net_tax": 348960,
+      "effective_rate": 0.05246729428657345
     },
-    "rate_ratio": 46.64,
+    "rate_ratio": 35.22,
     "editorial_note": ""
   },
   {
@@ -1458,24 +1458,24 @@
       "neighborhood": "",
       "building_type": "1-3_family",
       "taxclass": "1",
-      "market_value": 13871000,
-      "assessed_value": 832260,
-      "net_tax": 19005,
-      "effective_rate": 0.0013701229637372936
+      "market_value": 13298000,
+      "assessed_value": 797880,
+      "net_tax": 21387,
+      "effective_rate": 0.0016082559008873515
     },
     "property_b": {
       "bbl": "1018510005",
       "address": "143-149 WEST 96 STREET",
       "borough": "Manhattan",
       "neighborhood": "",
-      "building_type": "coop",
+      "building_type": "rental",
       "taxclass": "2",
-      "market_value": 13998000,
-      "assessed_value": 6299100,
-      "net_tax": 763017,
-      "effective_rate": 0.054509016545220744
+      "market_value": 12426000,
+      "assessed_value": 5591700,
+      "net_tax": 695552,
+      "effective_rate": 0.0559755
     },
-    "rate_ratio": 39.78,
+    "rate_ratio": 34.81,
     "editorial_note": ""
   }
 ]

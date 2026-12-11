@@ -64,7 +64,7 @@ def entry(p: Path) -> dict:
 MODULE3 = ROOT / "module3.sqlite"
 # Row count of module3.sqlite `properties`. Every parcel-level rollup in
 # datasets/tax_and_budget/ must sum to this (tests/test_catalog_and_subsets.py).
-MODULE3_PARCELS = 1_085_019
+MODULE3_PARCELS = 1_145_314
 
 
 def module3_entry() -> dict:
@@ -83,9 +83,10 @@ def module3_entry() -> dict:
         "parcels": MODULE3_PARCELS,
         "bytes": size,
         "sha256": sha,
-        "note": "Git LFS, run `git lfs pull`. Labelled FY2026, but parcel values come from a mix of the "
-        "FY2023 and FY2024 DOF rolls (see README, Known data caveats). Contains DOF's public owner "
-        "column; `make public-db` writes an owner-free copy.",
+        "note": "Git LFS, run `git lfs pull`. FY2026 final assessment roll (8y4t-faws year 2026, "
+        "period 3) taxed at FY2026 class rates net of exemptions and abatements; billable AV equals "
+        "DOF's FY2026 Table 4 by class. Contains DOF's public owner column; `make public-db` writes "
+        "an owner-free copy.",
     }
 
 
