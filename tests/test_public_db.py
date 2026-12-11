@@ -41,6 +41,7 @@ def test_public_db_drops_owner_and_flags_corporations(tmp_path):
     assert con.execute("SELECT SUM(market_value) FROM properties").fetchone()[0] == 1_850_000
     assert con.execute("SELECT rate_value FROM reference_rates").fetchone()[0] == 0.02
     assert con.execute("SELECT COUNT(*) FROM sqlite_master WHERE name='idx_properties_taxclass'").fetchone()[0] == 1
+    assert con.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     dump = "\n".join(con.iterdump())
     assert "DOE, JANE" not in dump and "REALTY LLC" not in dump
     con.close()

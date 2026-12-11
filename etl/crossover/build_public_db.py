@@ -54,6 +54,8 @@ def build_public_db(src: Path, out: Path) -> int:
         dest.execute("UPDATE properties SET is_corporate_owner = is_corporate_entity(owner)")
         dest.execute("ALTER TABLE properties DROP COLUMN owner")
         dest.commit()
+        # The source is in WAL mode; ship a single self-contained file instead.
+        dest.execute("PRAGMA journal_mode=DELETE")
         dest.execute("VACUUM")
         n = dest.execute("SELECT COUNT(*) FROM properties").fetchone()[0]
     finally:
