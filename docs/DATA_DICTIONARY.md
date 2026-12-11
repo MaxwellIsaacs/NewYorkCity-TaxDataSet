@@ -138,4 +138,4 @@ Curated aid resources (58) tagged to IRS Form 13614-C intake fields. `meta` has 
 - `datasets/LICENSE`: CC0-1.0 text for the data.
 - `site/catalog.json`: manifest of every file under `datasets/` with bytes, sha256, columns or top-level keys, plus the LFS entry for `module3.sqlite`.
 - `etl/crossover/ct2020_neighborhood_crosswalk.csv`: `ct2020` (11-digit GEOID), `borough`, `borough_name`, `nta2020`. Maps 2020 tracts to NTA names.
-- `etl/tax_roll/data/manual/`: hand-maintained inputs (`tax_rates.json`, `condo_building_names.csv`, `curated_pairs.csv`, `albany_drain_numbers.json`, `unit_count_overrides_todo.csv`). `lottery_picker.html` is a standalone page embedding an older candidate list (see RELEASE_CHECKLIST).
+- `etl/tax_roll/data/manual/`: hand-maintained inputs (`tax_rates.json`, `condo_building_names.csv`, `curated_pairs.csv`, `albany_drain_numbers.json`, `unit_count_overrides_todo.csv`). `lottery_picker.html` is a standalone editorial page embedding the 500 FY2026 candidate pairs from stage 5 (`lottery_candidates.csv`).
