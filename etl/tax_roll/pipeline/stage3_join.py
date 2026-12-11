@@ -31,6 +31,18 @@ def _read_parquet(name: str) -> pd.DataFrame | None:
     return df
 
 
+# DOF building class codes (nyc.gov/assets/finance/jump/hlpbldgcode.html).
+# Co-ops: C6 walk-up cooperative, C8 walk-up co-op (loft/warehouse conversion),
+# CC walk-up co-op under 11 units, D0 elevator co-op (loft/warehouse
+# conversion), D4 elevator cooperative, DC elevator co-op under 11 units,
+# R9 co-op within a condominium. Every other C*/D* code is a rental apartment
+# building (C7 is a walk-up rental with stores, not a co-op), except CM
+# (mobile homes/trailer parks). RR is "condominium rentals".
+COOP_BLDG_CLASSES = frozenset({"C6", "C8", "CC", "D0", "D4", "DC", "R9"})
+RENTAL_CONDO_BLDG_CLASSES = frozenset({"RR"})
+NON_APARTMENT_C_D_CLASSES = frozenset({"CM"})
+
+
 def _property_type(bldg_class: str, condo_no: str) -> str:
     """Map DOF building class to property_type for frontend branching."""
     if not bldg_class or pd.isna(bldg_class):
@@ -39,6 +51,13 @@ def _property_type(bldg_class: str, condo_no: str) -> str:
     bc = str(bldg_class).strip().upper()
     prefix = bc[:1] if bc else ""
     code2 = bc[:2] if len(bc) >= 2 else bc
+
+    # Co-ops by explicit building class only. coop_apts from PVAD is NOT used:
+    # it is populated on ~90% of all parcels and would swallow rentals.
+    if code2 in COOP_BLDG_CLASSES:
+        return "coop"
+    if code2 in RENTAL_CONDO_BLDG_CLASSES:
+        return "rental"
 
     # Condo: R-class or condo_no present
     if prefix == "R":
@@ -54,15 +73,8 @@ def _property_type(bldg_class: str, condo_no: str) -> str:
     if prefix == "S":
         return "1-3_family"
 
-    # Co-op detection by explicit building class codes only.
-    # D4 = elevator co-op, C6/C7/C8 = walk-up co-ops.
-    # coop_apts from PVAD is NOT used — it is populated on ~90% of all parcels
-    # and would swallow the rental branch entirely.
-    if code2 in ("D4", "C6", "C7", "C8"):
-        return "coop"
-
-    # Rental: C, D class (non-coop)
-    if prefix in ("C", "D"):
+    # Rental: every other C and D apartment class
+    if prefix in ("C", "D") and code2 not in NON_APARTMENT_C_D_CLASSES:
         return "rental"
 
     # Utility (Class 3)

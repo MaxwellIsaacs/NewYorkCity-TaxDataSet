@@ -12,9 +12,12 @@ Usage:
 import argparse
 import sys
 import time
+from pathlib import Path
 
-from pipeline import config
-from pipeline.utils import setup_logging
+# `python -I` does not put the script's directory on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pipeline import config  # noqa: E402
+from pipeline.utils import setup_logging  # noqa: E402
 from pipeline.stage1_download import run as run_stage1
 from pipeline.stage2_clean import run as run_stage2
 from pipeline.stage3_join import run as run_stage3
