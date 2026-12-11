@@ -7,7 +7,7 @@
 1. **Deterministic joins before analytics.** Every parcel identifier, street address, and statutory cross-reference passes through shared normalizers in `pkg/nyc_civic/` before any cross-domain join executes.
 2. **Mechanical provenance.** In our housing accountability store (`app.fact`), every record carries `source_dataset`, `source_pk`, `source_row_url`, and `source_timestamp`. Aggregations are pure arithmetic over traceable official records.
 3. **Right-sized storage tiers.** Parcel-wide fiscal snapshots (`1,085,019` FY2026 lots) ship in an embedded Git LFS SQLite database (`module3.sqlite`) for instant local querying. High-cardinality multi-year agency histories (`153.6M+` rows across 20 datasets) live in PostgreSQL (`rml`) and export audited, PII-free summary tables into `datasets/`.
-4. **Privacy by construction.** Tenant identities, complainant names, and natural-person home addresses are excluded at the projection and export boundary, never hidden solely in frontend UI code.
+4. **Privacy by construction.** Tenant identities, complainant names, and natural-person home addresses are excluded at the projection and export boundary, never hidden solely in frontend UI code. One deliberate exception: `module3.sqlite` keeps DOF's public `owner` column as published on the roll (maintainer decision, see [`LEGAL_AND_PRIVACY.md`](LEGAL_AND_PRIVACY.md) Rule 3). `make public-db` writes an owner-free copy.
 
 ---
 
@@ -202,7 +202,7 @@ High-volume NYC Open Data tables (`wvxf-dwi5` HPD Violations at 11.2M rows, `ygp
 2. **In-batch deduplication and typed `jsonb_to_recordset` upsert.** Raw tables in `public.*` belong exclusively to loaders. Locally computed graph columns (such as `portfolio_id` on `hpd_contacts`) are protected via `skip_update`.
 3. **Append-idempotent projection into `app.fact`.** Per-dataset SQL projections (`db/facts/<slug>.sql`) normalize BBLs, strip null noise, attach deep provenance URLs, and upsert on `(source_dataset, source_pk)`.
 4. **Portfolio graph and materialized rollups.** Entity resolution connects corporate officers and shared business addresses from HPD registrations into `app.portfolio_aggregate` and `app.address_index`.
-5. **PII-redacted public subset export.** Crossover and portal exporters compute statistical aggregates and building-level enforcement summaries while dropping all natural-person owner names, residential addresses, and complainant fields before writing to `datasets/`.
+5. **PII-redacted public subset export.** Crossover and portal exporters compute statistical aggregates and building-level enforcement summaries while dropping all owner name strings, natural-person residential addresses, and complainant fields before writing to `datasets/`. (The parcel database `module3.sqlite` itself keeps DOF's `owner` column; see Rule 3 of the legal doc.)
 
 ```mermaid
 sequenceDiagram
@@ -235,7 +235,7 @@ sequenceDiagram
 | Directory / File | Responsibility | Storage & Format |
 | --- | --- | --- |
 | `pkg/nyc_civic/` | Pure-Python, zero-DB-dependency normalizers for NYC BBLs, borough addresses, and NY statutory citations. | Python package (`pip install -e .`) |
-| `module3.sqlite` | Complete FY2026 parcel-level tax roll (`1,085,019` properties), `2,327` census tracts, and reference rates. | SQLite 3 database tracked via Git LFS (`314 MB`) |
+| `module3.sqlite` | Parcel-level tax roll (`1,085,019` properties, including DOF's public `owner` column), `2,327` census tracts, and reference rates. `make public-db` writes an owner-free copy. | SQLite 3 database tracked via Git LFS (`314 MB`) |
 | `datasets/` | Human-readable, spreadsheet-friendly, PII-free extracts across all seven Paper Route domains. | CSV, JSON, JSONL (`CC0-1.0` public domain) |
 | `etl/` | Reproducible extraction, normalization, statutory graph construction, GTFS-RT decoding, and subset builders. | Python 3.11+ & SQL pipelines (`AGPL-3.0-or-later`) |
 | `site/` | Static open-data catalog UI and machine-readable `catalog.json` powering `data.paperroute.nyc`. | HTML, CSS, JS, JSON |

@@ -105,6 +105,7 @@ str(parse_ny_citation("RPTL section 421-a(2)(b)"))  # 'NYS-RPTL §421-a(2)(b)'
 | `make subsets` | Regenerate `datasets/crossover/` and sales extracts from the SQLite database |
 | `make catalog` | Regenerate `site/catalog.json` |
 | `make tax-roll` | Run the five-stage FY2026 tax roll pipeline (needs `pip install .[etl]`) |
+| `make public-db` | Optional. Write `module3.public.sqlite`, the parcel database without the `owner` column |
 
 ## Docs
 
@@ -114,7 +115,11 @@ str(parse_ny_citation("RPTL section 421-a(2)(b)"))  # 'NYS-RPTL §421-a(2)(b)'
 
 ## Privacy
 
-No tenant or complainant identity and no natural-person owner name is committed. Building tables carry `is_corporate_owner` instead of owner strings. `tests/test_datasets.py` enforces this.
+`module3.sqlite` is published with the DOF `owner` column intact. This is a maintainer decision. The column is the public record exactly as NYC Finance publishes it on NYC Open Data (Property Valuation and Assessment Data, `8y4t-faws`), and about 798,000 of its 1,085,019 owner strings do not match the corporate-entity rule in `etl/crossover/build_subsets.py`, so the file holds on the order of 800,000 natural-person homeowner names next to their property addresses. Do not use it to contact, target or harass anyone. Corrections and takedown requests go through the workflow in [`docs/LEGAL_AND_PRIVACY.md`](docs/LEGAL_AND_PRIVACY.md#5-upstream-agency-correction-and-takedown-workflow).
+
+If you do not need owner strings, run `make public-db`. It writes `module3.public.sqlite`, a copy with `owner` dropped and an integer `is_corporate_owner` flag added.
+
+The CSV and JSON extracts under `datasets/` never carry owner strings, and no tenant or complainant identity is committed anywhere. Building tables carry `is_corporate_owner` instead. `tests/test_catalog_and_subsets.py` enforces this.
 
 ## Known data caveats
 

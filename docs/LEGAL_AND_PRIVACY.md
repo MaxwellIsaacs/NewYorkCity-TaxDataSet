@@ -51,7 +51,7 @@ No editorializing transformation occurs between the raw agency table (`public.<r
 
 ## 3. Hard Privacy Constraints and PII Redaction Rules
 
-Official government records frequently contain sensitive personal data or unverified party strings that responsible civic publishers should not redistribute in bulk git repositories. We enforce four hard redaction boundaries.
+Official government records frequently contain sensitive personal data or unverified party strings that responsible civic publishers should not redistribute in bulk git repositories. We enforce four rules. Rule 3 records where the parcel database deliberately differs from the committed subsets.
 
 ### Rule 1: Zero Tenant or Complainant Identities
 
@@ -65,11 +65,13 @@ We never publish, infer, or geocode the home address of a named natural person:
 - In NYC Campaign Finance Board filings (`cfb_donations`), donor home addresses are withheld upstream and are never derived, inferred, or joined to residential lots.
 - In VITA tax-preparation tooling (`letspaytaxes.nyc`, `etl/tax_prep/`), IRS Form 13614-C intake runs entirely client-side or ephemerally without storing taxpayer names, Social Security Numbers, ITINs, immigration status answers, or household addresses on any server or database.
 
-### Rule 3: Corporate vs. Individual Redaction in Committed Subsets (`datasets/*`)
+### Rule 3: Owner Names (parcel database and committed subsets)
 
-NYC DOF's assessment roll (`8y4t-faws`) publishes a single unparsed `owner` text column containing both corporate entities (`123 MAIN STREET REALTY LLC`) and natural-person homeowners (`DOE, JANE`). While `module3.sqlite` mirrors the upstream DOF parcel roll via Git LFS for reproducible tax-burden research, **all committed crossover, housing, and benchmark CSV/JSON subsets under `datasets/` omit individual owner names and drop the `owner` column altogether**.
+NYC DOF's assessment roll (`8y4t-faws`) publishes a single unparsed `owner` text column containing both corporate entities (`123 MAIN STREET REALTY LLC`) and natural-person homeowners (`DOE, JANE`).
 
-This invariant is tested automatically on every commit by `tests/test_catalog_and_subsets.py`, which fails the build if any `datasets/crossover/*.csv` extract exposes an `owner` column.
+- **`module3.sqlite` publishes the `owner` column as DOF publishes it.** This is a maintainer decision. The column is public record, identical in content to DOF's own NYC Open Data release of the roll. About 798,000 of its 1,085,019 owner strings do not match the corporate-entity rule in `etl/crossover/build_subsets.py`, so it holds on the order of 800,000 natural-person homeowner names next to their property addresses. Users who do not need it can run `make public-db` (`etl/crossover/build_public_db.py`), which writes an owner-free copy with an integer `is_corporate_owner` flag in its place.
+- **Committed CSV and JSON subsets under `datasets/` never carry owner strings.** They drop the `owner` column altogether and expose only `is_corporate_owner` where a building-level flag is needed. `tests/test_catalog_and_subsets.py` fails the build if any committed CSV exposes an `owner` column or if a building table publishes a likely owner-occupied home.
+- **No harassment.** Owner names are published for tax-burden and accountability research. Do not use them to contact, target or harass individual homeowners. Requests to correct or suppress a record go through the takedown workflow in Section 5.
 
 ### Rule 4: Zero Private Listing Data or Unreviewed LLM Claims
 

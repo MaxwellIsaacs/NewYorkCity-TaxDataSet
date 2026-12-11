@@ -15,3 +15,4 @@ etl/*/data/raw/
 etl/*/data/intermediate/
 etl/*/output/*.sqlite
 etl/*/output/*.db
+module3.public.sqlite
