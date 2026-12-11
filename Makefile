@@ -1,10 +1,15 @@
-.PHONY: help test catalog subsets tax-subsets tax-roll validate public-db
+.PHONY: help test catalog subsets tax-subsets tax-roll validate public-db combined
+
+TAX_DB ?= module3.sqlite
+HOUSING_DB ?= combined.sqlite
+COMBINED_DB ?= work/combined.sqlite
 
 help:
 	@echo "nyc-civic-data build targets:"
 	@echo "  make test       Run test suite against pkg/nyc_civic and published datasets"
 	@echo "  make validate   Validate schemas, invariants, and legal/privacy guardrails"
 	@echo "  make tax-subsets Rebuild tax/sales extracts and stage-5 JSON from module3.sqlite"
+	@echo "  make combined   Join the parcel DB with the housing wml table (TAX_DB, HOUSING_DB, COMBINED_DB)"
 	@echo "  make subsets    Rebuild all CSVs from a combined DB with the wml table (NYC_COMBINED_SQLITE)"
 	@echo "  make tax-roll   Run full FY2026 NYC property tax roll ETL pipeline"
 	@echo "  make public-db  Optional: write module3.public.sqlite without the owner column"
@@ -17,6 +22,9 @@ catalog:
 
 subsets:
 	PYTHONPATH=pkg python3 etl/crossover/build_subsets.py
+
+combined:
+	python3 -I etl/crossover/build_combined.py --tax-db $(TAX_DB) --housing-db $(HOUSING_DB) --out $(COMBINED_DB)
 
 tax-subsets:
 	PYTHONPATH=pkg python3 etl/crossover/build_subsets.py --sqlite module3.sqlite --only tax
